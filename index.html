@@ -1,0 +1,5797 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>AI·에듀테크 활용 약속 — 반짝 약속 베이커리</title>
+    <meta
+      name="description"
+      content="서울특별시교육청 AI·에듀테크 공교육 도입 및 활용 가이드라인을 바탕으로 만든 초등학생 참여형 약속 웹앱"
+    />
+    <meta property="og:title" content="AI·에듀테크 활용 약속 — 반짝 약속 베이커리" />
+    <meta
+      property="og:description"
+      content="서울특별시교육청 AI·에듀테크 공교육 도입 및 활용 가이드라인을 바탕으로 만든 초등학생 참여형 약속 웹앱"
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&family=Noto+Sans+KR:wght@400;500;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --font-display: 'Jua', 'Gowun Dodum', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+        --font-body: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+        --ink-primary: #1e1b4b;
+        --ink-secondary: #334155;
+        --ink-muted: #64748b;
+        --glass-bg: rgba(255, 255, 255, 0.72);
+        --glass-bg-strong: rgba(255, 255, 255, 0.84);
+        --glass-border: rgba(255, 255, 255, 0.88);
+        --glass-shadow: 0 20px 56px rgba(30, 27, 75, 0.16), inset 0 1px 1px rgba(255, 255, 255, 0.95);
+        --accent-main: #ec4899;
+        --accent-sub: #6366f1;
+        --radius-xl: 30px;
+        --radius-lg: 22px;
+        --radius-md: 16px;
+      }
+
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100dvh;
+        overflow: hidden;
+        font-family: var(--font-body);
+        color: var(--ink-primary);
+        background: linear-gradient(135deg, #fce7f3 0%, #e0f2fe 35%, #fef3c7 70%, #ede9fe 100%);
+        user-select: none;
+      }
+
+      button,
+      input {
+        font-family: inherit;
+      }
+
+      button:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #6366f1;
+        outline-offset: 2px;
+      }
+
+      /* ===== 배경 레이어 (16:9 고정 비율 + 화면 꽉 채움) ===== */
+      #app-root {
+        position: relative;
+        width: 100%;
+        height: 100dvh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .bg-cover-stage {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        width: max(100vw, 177.7778vh);
+        height: max(100dvh, 56.25vw);
+        transform: translate(-50%, -50%);
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      .bg-cover-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: opacity 0.35s ease, filter 0.35s ease;
+      }
+
+      .bg-cover-stage.is-soft .bg-cover-image {
+        opacity: 0.34;
+        filter: blur(4px) saturate(1.1);
+      }
+
+      .bg-soft-veil {
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        pointer-events: none;
+        opacity: 0;
+        background:
+          radial-gradient(circle at 18% 22%, rgba(255, 182, 213, 0.42), transparent 46%),
+          radial-gradient(circle at 82% 24%, rgba(147, 197, 253, 0.42), transparent 48%),
+          radial-gradient(circle at 75% 80%, rgba(253, 224, 71, 0.32), transparent 45%),
+          radial-gradient(circle at 24% 82%, rgba(167, 243, 208, 0.38), transparent 45%),
+          rgba(255, 255, 255, 0.36);
+        backdrop-filter: blur(8px);
+        transition: opacity 0.35s ease;
+      }
+
+      .bg-soft-veil.is-active {
+        opacity: 1;
+      }
+
+      /* ===== 공통 글래스모피즘 패널 ===== */
+      .glass-panel {
+        background: var(--glass-bg);
+        backdrop-filter: blur(22px) saturate(165%);
+        -webkit-backdrop-filter: blur(22px) saturate(165%);
+        border: 1.5px solid var(--glass-border);
+        box-shadow: var(--glass-shadow);
+      }
+
+      .glass-plate {
+        background: rgba(255, 255, 255, 0.78);
+        backdrop-filter: blur(16px) saturate(150%);
+        -webkit-backdrop-filter: blur(16px) saturate(150%);
+        border: 1px solid rgba(255, 255, 255, 0.9);
+        box-shadow: 0 8px 24px rgba(30, 27, 75, 0.1);
+      }
+
+      /* ===== 상단 고정 유리 바 & 5칸 베이커리 트레이 (배지 연출 1번) ===== */
+      .top-bar {
+        position: relative;
+        z-index: 20;
+        margin: 12px auto 0;
+        width: min(95vw, 1140px);
+        min-height: 62px;
+        padding: 8px 18px;
+        border-radius: 22px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-shrink: 0;
+      }
+
+      .top-bar-brand {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+
+      .top-bar-title {
+        font-family: var(--font-display);
+        font-size: clamp(1.05rem, 1.8vw, 1.32rem);
+        line-height: 1.15;
+        color: var(--ink-primary);
+        white-space: nowrap;
+      }
+
+      .top-bar-sub {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--ink-secondary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .badge-tray {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .tray-slot {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 11px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.76);
+        border: 1.5px solid rgba(255, 255, 255, 0.9);
+        box-shadow: 0 4px 12px rgba(30, 27, 75, 0.08);
+        transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.25s ease;
+        white-space: nowrap;
+      }
+
+      .tray-slot.is-locked {
+        filter: grayscale(100%);
+        opacity: 0.62;
+        background: rgba(241, 245, 249, 0.75);
+      }
+
+      .tray-slot.is-current {
+        box-shadow: 0 0 0 2.5px rgba(99, 102, 241, 0.65), 0 6px 16px rgba(99, 102, 241, 0.18);
+        opacity: 1;
+      }
+
+      .tray-slot.is-earned {
+        filter: none;
+        opacity: 1;
+        background: rgba(255, 255, 255, 0.92);
+      }
+
+      .tray-dot {
+        width: 28px;
+        height: 30px;
+        border-radius: 0;
+        display: grid;
+        place-items: center;
+        font-size: 0.78rem;
+        font-weight: 800;
+        color: #fff;
+        background: transparent;
+        flex-shrink: 0;
+        overflow: visible;
+      }
+
+      .tray-dot img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+      }
+
+      .tray-label {
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: var(--ink-primary);
+      }
+
+      /* ===== 전체 소리 켜짐/꺼짐 버튼 & 상단 배치 ===== */
+      .sound-toggle-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 8px 14px;
+        min-height: 40px;
+        border-radius: 14px;
+        border: 1.5px solid rgba(255, 255, 255, 0.94);
+        background: rgba(255, 255, 255, 0.88);
+        box-shadow: 0 6px 18px rgba(30, 27, 75, 0.1);
+        font-size: 0.88rem;
+        font-weight: 800;
+        color: var(--ink-primary);
+        cursor: pointer;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+      }
+
+      .sound-toggle-btn:hover {
+        transform: translateY(-1px);
+        background: #ffffff;
+      }
+
+      .sound-toggle-btn.is-muted {
+        background: rgba(241, 245, 249, 0.86);
+        color: #64748b;
+        border-color: rgba(203, 213, 225, 0.95);
+      }
+
+      .sound-toggle-btn svg {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+      }
+
+      /* ===== 메인 뷰포트 영역 ===== */
+      .stage-main {
+        position: relative;
+        z-index: 10;
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 16px 14px;
+      }
+
+      /* ===== 화면 1: 시작 화면 ===== */
+      .start-screen {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        padding: 4px 8px;
+      }
+
+      .start-top-bar {
+        width: min(95vw, 1140px);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .start-top-spacer {
+        width: 112px;
+        flex-shrink: 0;
+      }
+
+      .start-top-notice {
+        padding: 9px 20px;
+        border-radius: 16px;
+        font-size: clamp(0.86rem, 1.35vw, 1.02rem);
+        font-weight: 700;
+        color: var(--ink-primary);
+        text-align: center;
+        max-width: 92vw;
+      }
+
+      @media (max-width: 860px) {
+        .start-top-spacer {
+          display: none;
+        }
+        .start-top-bar {
+          flex-wrap: wrap;
+          justify-content: center;
+        }
+      }
+
+      .start-center-card {
+        width: min(92vw, 680px);
+        padding: clamp(22px, 3.6vh, 40px) clamp(24px, 4vw, 48px);
+        border-radius: 32px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: clamp(12px, 2vh, 20px);
+      }
+
+      .school-emblem-start {
+        width: clamp(54px, 7vh, 72px);
+        height: clamp(54px, 7vh, 72px);
+        object-fit: contain;
+      }
+
+      .school-heading {
+        font-size: clamp(1rem, 1.6vw, 1.2rem);
+        font-weight: 800;
+        color: #4338ca;
+        letter-spacing: -0.01em;
+      }
+
+      .start-title {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: clamp(2.1rem, 4.4vw, 3.3rem);
+        line-height: 1.15;
+        color: var(--ink-primary);
+        text-wrap: balance;
+      }
+
+      .start-subtitle {
+        margin: 0;
+        font-size: clamp(1.05rem, 1.8vw, 1.32rem);
+        font-weight: 700;
+        color: #be185d;
+      }
+
+      .start-desc {
+        margin: 0;
+        font-size: clamp(1rem, 1.55vw, 1.18rem);
+        line-height: 1.55;
+        color: var(--ink-secondary);
+        font-weight: 500;
+        max-width: 520px;
+      }
+
+      .start-creator {
+        font-size: 0.98rem;
+        font-weight: 700;
+        color: var(--ink-secondary);
+      }
+
+      .start-bottom-group {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .start-bottom-btns {
+        width: min(94vw, 680px);
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .btn-gallery-entry {
+        width: 100%;
+        padding: 10px 10px;
+        min-height: 46px;
+        font-size: clamp(0.88rem, 1.25vw, 0.98rem);
+        border-radius: 16px;
+      }
+
+      @media (max-width: 760px) {
+        .start-bottom-btns {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      .start-bottom-credit {
+        padding: 4px 12px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.72);
+        font-size: 0.78rem;
+        color: #64748b;
+        font-weight: 600;
+      }
+
+      /* ===== 만화 모아보기 화면 ===== */
+      .gallery-grid {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-content: center;
+        gap: 12px;
+      }
+
+      .gallery-card {
+        width: min(31%, max(165px, calc((100dvh - 280px) * 0.62)));
+        border-radius: 20px;
+        padding: 9px;
+        border: 2px solid rgba(255, 255, 255, 0.96);
+        background: rgba(255, 255, 255, 0.86);
+        box-shadow: 0 8px 24px rgba(30, 27, 75, 0.09);
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        cursor: pointer;
+        text-align: left;
+        transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+      }
+
+      .gallery-card:hover {
+        transform: translateY(-2px);
+        background: #ffffff;
+        box-shadow: 0 14px 30px rgba(30, 27, 75, 0.14);
+      }
+
+      .gallery-thumb-wrap {
+        width: 100%;
+        aspect-ratio: 684 / 380;
+        border-radius: 13px;
+        overflow: hidden;
+        background: #f1f5f9;
+        border: 1.5px solid rgba(226, 232, 240, 0.9);
+      }
+
+      .gallery-thumb-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .gallery-card-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 0 4px;
+      }
+
+      .gallery-card-title {
+        font-family: var(--font-display);
+        font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+        color: var(--ink-primary);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+      }
+
+      .gallery-card-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+
+      .gallery-card-action {
+        font-size: 0.8rem;
+        font-weight: 800;
+        color: var(--ink-secondary);
+        white-space: nowrap;
+      }
+
+      @media (max-width: 900px) {
+        .gallery-grid {
+          gap: 10px;
+        }
+        .gallery-card {
+          width: calc(50% - 6px);
+          max-width: 340px;
+        }
+      }
+
+      .mission-gallery-preview {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        padding: 8px 10px;
+        text-align: center;
+        background: #f8fafc;
+      }
+
+      .mission-gallery-emoji {
+        font-size: clamp(1.75rem, 3vw, 2.35rem);
+        line-height: 1;
+      }
+
+      .mission-gallery-title {
+        font-family: var(--font-display);
+        font-size: clamp(0.86rem, 1.25vw, 1.06rem);
+        line-height: 1.22;
+        color: var(--ink-primary);
+      }
+
+      .mission-gallery-device {
+        font-size: clamp(0.72rem, 0.98vw, 0.82rem);
+        font-weight: 700;
+        color: var(--ink-muted);
+      }
+
+      /* ===== 버튼 시스템 (Squash & Pulse 포함) ===== */
+      @keyframes btnSquash {
+        0% {
+          transform: scale(1, 1);
+        }
+        30% {
+          transform: scale(1.08, 0.85) translateY(2px);
+        }
+        62% {
+          transform: scale(0.95, 1.07) translateY(-2px);
+        }
+        82% {
+          transform: scale(1.02, 0.98);
+        }
+        100% {
+          transform: scale(1, 1);
+        }
+      }
+
+      @keyframes stampSquash {
+        0% {
+          transform: translate(-50%, -50%) scale(1, 1);
+        }
+        30% {
+          transform: translate(-50%, -50%) scale(1.09, 0.85);
+        }
+        62% {
+          transform: translate(-50%, -50%) scale(0.94, 1.08);
+        }
+        82% {
+          transform: translate(-50%, -50%) scale(1.02, 0.98);
+        }
+        100% {
+          transform: translate(-50%, -50%) scale(1, 1);
+        }
+      }
+
+      @keyframes btnPulse {
+        0%,
+        100% {
+          transform: scale(1);
+          filter: brightness(1);
+          box-shadow: 0 12px 28px color-mix(in srgb, var(--value-accent, #ec4899) 34%, transparent),
+            0 0 0 0 color-mix(in srgb, var(--value-accent, #ec4899) 46%, transparent),
+            inset 0 1px 1px rgba(255, 255, 255, 0.5);
+        }
+        28% {
+          transform: scale(1.032);
+          filter: brightness(1.06);
+          box-shadow: 0 15px 34px color-mix(in srgb, var(--value-accent, #ec4899) 44%, transparent),
+            0 0 0 10px color-mix(in srgb, var(--value-accent, #ec4899) 0%, transparent),
+            inset 0 1px 1px rgba(255, 255, 255, 0.65);
+        }
+        48% {
+          transform: scale(1.01);
+          filter: brightness(1.02);
+        }
+        68% {
+          transform: scale(1.025);
+          filter: brightness(1.05);
+          box-shadow: 0 14px 32px color-mix(in srgb, var(--value-accent, #ec4899) 40%, transparent),
+            0 0 0 6px color-mix(in srgb, var(--value-accent, #ec4899) 0%, transparent),
+            inset 0 1px 1px rgba(255, 255, 255, 0.6);
+        }
+      }
+
+      .btn {
+        border: none;
+        cursor: pointer;
+        border-radius: 18px;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transform-origin: center center;
+        transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, opacity 0.16s ease;
+      }
+
+      .btn:active:not(:disabled),
+      .sound-toggle-btn:active,
+      .gallery-card:active,
+      .promise-item:active,
+      .select-mobile-card:active {
+        animation: none;
+        transform: scale(1.07, 0.86) translateY(2px);
+      }
+
+      .is-squashing {
+        animation: btnSquash 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+      }
+
+      .select-stamp-slot.is-squashing {
+        animation: stampSquash 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+      }
+
+      .btn:disabled {
+        opacity: 0.48;
+        cursor: not-allowed;
+        animation: none !important;
+      }
+
+      .btn-primary {
+        padding: 15px 32px;
+        min-height: 56px;
+        font-size: clamp(1.08rem, 1.7vw, 1.28rem);
+        color: #fff;
+        background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+        box-shadow: 0 12px 28px rgba(236, 72, 153, 0.32), inset 0 1px 1px rgba(255, 255, 255, 0.5);
+      }
+
+      .btn-primary:not(:disabled) {
+        animation: btnPulse 2.1s ease-in-out infinite;
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        filter: brightness(1.05);
+      }
+
+      .btn-secondary {
+        padding: 13px 24px;
+        min-height: 50px;
+        font-size: clamp(1rem, 1.45vw, 1.12rem);
+        color: var(--ink-primary);
+        background: rgba(255, 255, 255, 0.85);
+        border: 1.5px solid rgba(255, 255, 255, 0.95);
+        box-shadow: 0 6px 18px rgba(30, 27, 75, 0.08);
+      }
+
+      .btn-secondary:hover:not(:disabled) {
+        background: #ffffff;
+        transform: translateY(-1px);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .btn-primary:not(:disabled),
+        .is-squashing,
+        .select-stamp-slot.is-squashing {
+          animation: none !important;
+        }
+      }
+
+      /* ===== 화면 2: 가치를 고르는 화면 (배경 그림 도장 자리 매핑) ===== */
+      .select-overlay-layer {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        width: max(100vw, 177.7778vh);
+        height: max(100dvh, 56.25vw);
+        transform: translate(-50%, -50%);
+        z-index: 12;
+        pointer-events: none;
+      }
+
+      .select-stamp-slot {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        width: min(14.5%, 190px);
+        aspect-ratio: 1 / 1;
+        border-radius: 50%;
+        pointer-events: auto;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 10px;
+        text-align: center;
+        border: 2.5px solid rgba(255, 255, 255, 0.92);
+        background: rgba(255, 255, 255, 0.78);
+        backdrop-filter: blur(14px) saturate(150%);
+        -webkit-backdrop-filter: blur(14px) saturate(150%);
+        box-shadow: 0 12px 30px rgba(30, 27, 75, 0.16), inset 0 2px 4px rgba(255, 255, 255, 0.95);
+        transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, filter 0.25s ease;
+      }
+
+      .select-stamp-slot:hover {
+        transform: translate(-50%, -52%) scale(1.06);
+      }
+
+      .select-stamp-slot.is-uncollected {
+        filter: grayscale(100%);
+        background: rgba(241, 245, 249, 0.84);
+        border-color: rgba(203, 213, 225, 0.95);
+      }
+
+      .select-stamp-slot.is-earned {
+        filter: none;
+        background: rgba(255, 255, 255, 0.92);
+      }
+
+      .stamp-badge-visual {
+        width: 52%;
+        aspect-ratio: 1 / 1.1;
+        border-radius: 0;
+        display: grid;
+        place-items: center;
+        font-family: var(--font-display);
+        font-size: clamp(0.85rem, 1.3vw, 1.05rem);
+        color: #fff;
+        background: transparent;
+        overflow: visible;
+      }
+
+      .stamp-badge-visual img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+      }
+
+      .stamp-value-name {
+        font-family: var(--font-display);
+        font-size: clamp(0.95rem, 1.45vw, 1.22rem);
+        line-height: 1.15;
+        color: var(--ink-primary);
+        white-space: nowrap;
+      }
+
+      .stamp-status-text {
+        font-size: clamp(0.72rem, 0.95vw, 0.82rem);
+        font-weight: 800;
+        color: var(--ink-secondary);
+        white-space: nowrap;
+      }
+
+      /* 레시피 책 왼쪽 빈 공간 안내판 */
+      .select-guide-card {
+        position: absolute;
+        left: 27.6%;
+        top: 49%;
+        transform: translate(-50%, -50%);
+        width: 14.2%;
+        min-width: 170px;
+        padding: 16px 14px;
+        border-radius: 22px;
+        pointer-events: auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 10px;
+      }
+
+      .select-guide-title {
+        font-family: var(--font-display);
+        font-size: clamp(1rem, 1.45vw, 1.24rem);
+        line-height: 1.25;
+        color: var(--ink-primary);
+      }
+
+      .select-guide-desc {
+        font-size: clamp(0.82rem, 1.05vw, 0.94rem);
+        line-height: 1.45;
+        font-weight: 600;
+        color: var(--ink-secondary);
+      }
+
+      .select-guide-count {
+        font-family: var(--font-display);
+        font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+        color: #be185d;
+      }
+
+      /* 좁은 세로 화면(모바일 등) 대체 그리드 */
+      .select-mobile-fallback {
+        display: none;
+        width: min(94vw, 680px);
+        padding: 20px;
+        border-radius: 28px;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .select-mobile-grid {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .select-mobile-card {
+        padding: 14px 10px;
+        border-radius: 20px;
+        border: 2px solid rgba(255, 255, 255, 0.9);
+        background: rgba(255, 255, 255, 0.84);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+      }
+
+      .select-mobile-card.is-uncollected {
+        filter: grayscale(100%);
+        opacity: 0.78;
+      }
+
+      @media (max-aspect-ratio: 1 / 1), (max-width: 760px) {
+        .select-overlay-layer {
+          display: none;
+        }
+        .select-mobile-fallback {
+          display: flex;
+        }
+        .top-bar-sub {
+          display: none;
+        }
+        .tray-label {
+          display: none;
+        }
+      }
+
+      /* ===== 가치 진행 카드 (만화 -> 설명 -> 미션 -> 약속 -> 배지) ===== */
+      .step-card {
+        --value-accent: #ec4899;
+        width: min(94vw, 1020px);
+        height: 100%;
+        max-height: calc(100dvh - 102px);
+        border-radius: 30px;
+        padding: clamp(18px, 2.8vh, 32px) clamp(20px, 3.2vw, 40px);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 14px;
+        border-color: color-mix(in srgb, var(--value-accent) 45%, #ffffff);
+        box-shadow: 0 22px 58px color-mix(in srgb, var(--value-accent) 18%, rgba(30, 27, 75, 0.14)),
+          inset 0 1px 1px rgba(255, 255, 255, 0.95);
+      }
+
+      .step-card .btn-primary {
+        background: linear-gradient(
+          135deg,
+          var(--value-accent) 0%,
+          color-mix(in srgb, var(--value-accent) 72%, #1e1b4b) 100%
+        );
+        box-shadow: 0 12px 28px color-mix(in srgb, var(--value-accent) 34%, transparent),
+          inset 0 1px 1px rgba(255, 255, 255, 0.5);
+      }
+
+      .step-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-shrink: 0;
+      }
+
+      .step-kicker {
+        font-size: clamp(0.95rem, 1.4vw, 1.1rem);
+        font-weight: 800;
+        color: color-mix(in srgb, var(--value-accent) 76%, #1e1b4b);
+      }
+
+      .step-title {
+        margin: 2px 0 0;
+        font-family: var(--font-display);
+        font-size: clamp(1.65rem, 3.2vw, 2.5rem);
+        line-height: 1.15;
+        color: var(--ink-primary);
+      }
+
+      .step-body {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 14px;
+      }
+
+      .step-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-shrink: 0;
+      }
+
+      /* 설명 화면 */
+      .description-box {
+        padding: clamp(20px, 3.4vh, 36px);
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.84);
+        border: 1.5px solid rgba(255, 255, 255, 0.95);
+        box-shadow: 0 10px 28px rgba(30, 27, 75, 0.08);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 14px;
+        flex: 1;
+        min-height: 0;
+      }
+
+      .description-text {
+        margin: 0;
+        font-size: clamp(1.28rem, 2.4vw, 1.85rem);
+        line-height: 1.6;
+        font-weight: 700;
+        color: var(--ink-primary);
+        max-width: 34ch;
+      }
+
+      /* 만화 / 미디어 / AI 제작 표기 */
+      .comic-single-wrap {
+        flex: 1;
+        width: 100%;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .comic-frame-area {
+        flex: 1;
+        width: 100%;
+        min-height: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .comic-stage-frame {
+        position: relative;
+        width: min(100%, max(200px, calc((100dvh - 280px) * 1.8)));
+        aspect-ratio: 684 / 380;
+        max-width: 100%;
+        max-height: 100%;
+        border-radius: 24px;
+        overflow: hidden;
+        border: 2.5px solid rgba(255, 255, 255, 0.96);
+        box-shadow: 0 16px 40px rgba(30, 27, 75, 0.16);
+        background: #fff;
+      }
+
+      .comic-stage-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .comic-sound-gate {
+        position: absolute;
+        inset: 0;
+        z-index: 5;
+        background: rgba(255, 255, 255, 0.56);
+        backdrop-filter: blur(10px) saturate(140%);
+        -webkit-backdrop-filter: blur(10px) saturate(140%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        padding: 20px;
+        text-align: center;
+      }
+
+      .comic-sound-gate-text {
+        margin: 0;
+        padding: 8px 18px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.9);
+        font-family: var(--font-display);
+        font-size: clamp(1.1rem, 2vw, 1.48rem);
+        color: var(--ink-primary);
+        box-shadow: 0 6px 20px rgba(30, 27, 75, 0.1);
+      }
+
+      .comic-bubble {
+        position: absolute;
+        background: rgba(255, 255, 255, 0.96);
+        border: 2.5px solid #1e1b4b;
+        border-radius: 20px;
+        padding: clamp(7px, 1.1vh, 12px) clamp(11px, 1.4vw, 16px);
+        box-shadow: 0 8px 20px rgba(30, 27, 75, 0.16);
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .comic-bubble.pos-side-left {
+        left: 3%;
+        top: 7%;
+        max-width: 33%;
+      }
+
+      .comic-bubble.pos-corner-left {
+        left: 2%;
+        top: 3%;
+        max-width: 29%;
+      }
+
+      .comic-bubble.pos-above-left {
+        left: 2.5%;
+        top: 2.5%;
+        max-width: 54%;
+      }
+
+      .comic-bubble.tail-right::after {
+        content: '';
+        position: absolute;
+        right: -12px;
+        top: 46%;
+        border-top: 8px solid transparent;
+        border-bottom: 8px solid transparent;
+        border-left: 12px solid #1e1b4b;
+      }
+
+      .comic-bubble.tail-right::before {
+        content: '';
+        position: absolute;
+        right: -8px;
+        top: calc(46% + 2px);
+        border-top: 6px solid transparent;
+        border-bottom: 6px solid transparent;
+        border-left: 9px solid rgba(255, 255, 255, 0.98);
+        z-index: 1;
+      }
+
+      .comic-bubble.tail-down::after {
+        content: '';
+        position: absolute;
+        left: 44%;
+        bottom: -12px;
+        border-left: 8px solid transparent;
+        border-right: 8px solid transparent;
+        border-top: 12px solid #1e1b4b;
+      }
+
+      .comic-bubble.tail-down::before {
+        content: '';
+        position: absolute;
+        left: calc(44% + 2px);
+        bottom: -8px;
+        border-left: 6px solid transparent;
+        border-right: 6px solid transparent;
+        border-top: 9px solid rgba(255, 255, 255, 0.98);
+        z-index: 1;
+      }
+
+      .comic-bubble-speaker {
+        font-family: var(--font-display);
+        font-size: clamp(0.76rem, 1.15vw, 0.96rem);
+        color: color-mix(in srgb, var(--value-accent) 78%, #1e1b4b);
+        line-height: 1.1;
+      }
+
+      .comic-bubble-line {
+        font-size: clamp(0.84rem, 1.35vw, 1.12rem);
+        font-weight: 800;
+        line-height: 1.32;
+        color: var(--ink-primary);
+        word-break: keep-all;
+      }
+
+      .comic-progress-track {
+        width: 100%;
+        height: 14px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.8);
+        border: 1.5px solid rgba(255, 255, 255, 0.95);
+        box-shadow: inset 0 2px 6px rgba(30, 27, 75, 0.08);
+        overflow: hidden;
+      }
+
+      .comic-progress-fill {
+        width: 100%;
+        height: 100%;
+        transform-origin: left center;
+        transform: scaleX(0);
+        background: linear-gradient(
+          90deg,
+          var(--value-accent) 0%,
+          color-mix(in srgb, var(--value-accent) 76%, #ffffff) 100%
+        );
+        border-radius: 999px;
+      }
+
+      .ai-credit-note {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: #64748b;
+        text-align: center;
+        flex-shrink: 0;
+      }
+
+      /* 상황 미션 (디벗 화면 조작형) */
+      .mission-stage {
+        display: flex;
+        flex-direction: column;
+        gap: clamp(8px, 1.3vh, 14px);
+        flex: 1;
+        min-height: 0;
+        justify-content: space-between;
+      }
+
+      .mission-intro-block {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        flex-shrink: 0;
+      }
+
+      .mission-head-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .mission-badge-tag {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: var(--value-accent);
+        color: #ffffff;
+        font-family: var(--font-display);
+        font-size: clamp(0.9rem, 1.3vw, 1.05rem);
+        letter-spacing: 0.02em;
+        flex-shrink: 0;
+      }
+
+      .mission-title {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: clamp(1.22rem, 2.1vw, 1.6rem);
+        line-height: 1.25;
+        color: var(--ink-primary);
+      }
+
+      .mission-situation {
+        margin: 0;
+        font-size: clamp(0.96rem, 1.45vw, 1.12rem);
+        font-weight: 600;
+        line-height: 1.35;
+        color: var(--ink-secondary);
+      }
+
+      .mission-instruction {
+        margin: 0;
+        font-size: clamp(1.08rem, 1.75vw, 1.36rem);
+        font-weight: 800;
+        line-height: 1.35;
+        color: var(--ink-primary);
+      }
+
+      .dibut-device-card {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        gap: clamp(8px, 1.2vh, 12px);
+        padding: clamp(10px, 1.6vh, 16px) clamp(12px, 1.8vw, 18px);
+        border-radius: 24px;
+        background: #f8fafc;
+        border: 3px solid #cbd5e1;
+        box-shadow: 0 12px 28px rgba(30, 27, 75, 0.12), inset 0 2px 0 #ffffff;
+      }
+
+      .dibut-device-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding-bottom: 8px;
+        border-bottom: 1.5px solid #e2e8f0;
+        flex-shrink: 0;
+        flex-wrap: wrap;
+      }
+
+      .dibut-device-title {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-family: var(--font-display);
+        font-size: clamp(1rem, 1.5vw, 1.2rem);
+        color: var(--ink-primary);
+      }
+
+      .dibut-step-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .dibut-step-guide {
+        font-size: clamp(0.86rem, 1.25vw, 0.98rem);
+        font-weight: 800;
+        color: color-mix(in srgb, var(--value-accent) 82%, #1e1b4b);
+      }
+
+      .dibut-step-pills {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .dibut-step-pill {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-size: 0.85rem;
+        font-weight: 800;
+        background: #e2e8f0;
+        color: var(--ink-muted);
+        border: 2px solid #cbd5e1;
+        transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+      }
+
+      .dibut-step-pill.is-done {
+        background: #10b981;
+        border-color: #10b981;
+        color: #ffffff;
+      }
+
+      .dibut-step-pill.is-next {
+        background: #ffffff;
+        border-color: var(--value-accent);
+        color: var(--value-accent);
+        transform: scale(1.06);
+      }
+
+      .dibut-task-grid {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: clamp(8px, 1.4vh, 14px);
+      }
+
+      .dibut-task-btn {
+        min-height: clamp(58px, 9.8vh, 92px);
+        padding: clamp(10px, 1.5vh, 16px) clamp(12px, 1.6vw, 18px);
+        border-radius: 20px;
+        border: 2.5px solid #cbd5e1;
+        background: #ffffff;
+        box-shadow: 0 6px 0 #cbd5e1, 0 8px 18px rgba(30, 27, 75, 0.08);
+        display: flex;
+        align-items: center;
+        gap: clamp(10px, 1.3vw, 16px);
+        text-align: left;
+        cursor: pointer;
+        color: var(--ink-primary);
+        transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.15s ease, background 0.15s ease;
+      }
+
+      .dibut-task-btn:hover:not(:disabled) {
+        transform: translateY(-2px);
+        border-color: var(--value-accent);
+        box-shadow: 0 8px 0 color-mix(in srgb, var(--value-accent) 45%, #cbd5e1),
+          0 12px 22px rgba(30, 27, 75, 0.12);
+      }
+
+      .dibut-task-btn:active:not(:disabled) {
+        transform: translateY(3px);
+        box-shadow: 0 2px 0 #cbd5e1;
+      }
+
+      .dibut-task-btn.is-done {
+        border-color: #10b981;
+        background: #ecfdf5;
+        color: #065f46;
+        box-shadow: 0 4px 0 #10b981;
+        cursor: default;
+      }
+
+      .dibut-task-btn.is-wrong {
+        border-color: #f43f5e;
+        background: #fff1f2;
+        color: #9f1239;
+        box-shadow: 0 4px 0 #f43f5e;
+        animation: missionShake 0.38s ease;
+      }
+
+      @keyframes missionShake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        20% {
+          transform: translateX(-7px);
+        }
+        40% {
+          transform: translateX(7px);
+        }
+        60% {
+          transform: translateX(-5px);
+        }
+        80% {
+          transform: translateX(5px);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .dibut-task-btn.is-wrong,
+        .dibut-notify-row.is-wrong {
+          animation: none;
+        }
+      }
+
+      .dibut-task-emoji {
+        font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+        line-height: 1;
+        flex-shrink: 0;
+      }
+
+      .dibut-task-label {
+        flex: 1;
+        min-width: 0;
+        font-size: clamp(0.98rem, 1.5vw, 1.18rem);
+        font-weight: 800;
+        line-height: 1.32;
+      }
+
+      .dibut-task-text-stack {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .dibut-source-sticker {
+        display: inline-flex;
+        align-items: center;
+        align-self: flex-start;
+        padding: 2px 9px;
+        border-radius: 999px;
+        background: #10b981;
+        color: #ffffff;
+        font-size: clamp(0.76rem, 1.05vw, 0.86rem);
+        font-weight: 800;
+      }
+
+      .dibut-order-badge {
+        width: clamp(34px, 4.2vw, 42px);
+        height: clamp(34px, 4.2vw, 42px);
+        border-radius: 50%;
+        border: 2px dashed #cbd5e1;
+        background: #f8fafc;
+        color: var(--ink-muted);
+        display: grid;
+        place-items: center;
+        font-family: var(--font-display);
+        font-size: clamp(1rem, 1.5vw, 1.2rem);
+        flex-shrink: 0;
+      }
+
+      .dibut-task-btn.is-done .dibut-order-badge {
+        border: 2px solid #10b981;
+        background: #10b981;
+        color: #ffffff;
+      }
+
+      .dibut-status-pill {
+        padding: 5px 11px;
+        border-radius: 999px;
+        border: 2px dashed #cbd5e1;
+        background: #f8fafc;
+        color: var(--ink-secondary);
+        font-size: clamp(0.78rem, 1.1vw, 0.9rem);
+        font-weight: 800;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .dibut-task-btn.is-done .dibut-status-pill {
+        border: 2px solid #10b981;
+        background: #10b981;
+        color: #ffffff;
+      }
+
+      /* 합목적성: 디벗 알림 창 목록 */
+      .dibut-notify-list {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: clamp(6px, 0.95vh, 10px);
+      }
+
+      .dibut-notify-row {
+        display: flex;
+        align-items: center;
+        gap: clamp(8px, 1.2vw, 14px);
+        min-height: clamp(44px, 6.2vh, 56px);
+        padding: clamp(6px, 0.85vh, 10px) clamp(10px, 1.4vw, 16px);
+        border-radius: 16px;
+        border: 2px solid #cbd5e1;
+        background: #ffffff;
+        color: var(--ink-primary);
+        transition: border-color 0.15s ease, background 0.15s ease, opacity 0.15s ease;
+      }
+
+      .dibut-notify-row.is-done {
+        border-color: #10b981;
+        background: #ecfdf5;
+        color: #065f46;
+      }
+
+      .dibut-notify-row.is-done .dibut-task-label {
+        opacity: 0.72;
+      }
+
+      .dibut-notify-row.is-wrong {
+        border-color: #f43f5e;
+        background: #fff1f2;
+        color: #9f1239;
+        animation: missionShake 0.38s ease;
+      }
+
+      .dibut-close-btn {
+        min-width: clamp(58px, 6.5vw, 76px);
+        min-height: clamp(36px, 5vh, 44px);
+        padding: 6px 12px;
+        border-radius: 12px;
+        border: 2px solid #cbd5e1;
+        background: #f8fafc;
+        box-shadow: 0 4px 0 #cbd5e1;
+        color: var(--ink-primary);
+        font-family: var(--font-display);
+        font-size: clamp(0.92rem, 1.3vw, 1.06rem);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+      }
+
+      .dibut-close-btn:hover:not(:disabled) {
+        transform: translateY(-1px);
+        border-color: var(--value-accent);
+        background: #ffffff;
+      }
+
+      .dibut-close-btn:active:not(:disabled) {
+        transform: translateY(2px);
+        box-shadow: 0 1px 0 #cbd5e1;
+      }
+
+      .dibut-close-btn.is-done {
+        border-color: #10b981;
+        background: #10b981;
+        color: #ffffff;
+        box-shadow: none;
+        cursor: default;
+      }
+
+      /* 포용성: 모둠 발표 채팅방 */
+      .dibut-chat-list {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: clamp(7px, 1vh, 11px);
+      }
+
+      .dibut-chat-btn {
+        min-height: clamp(48px, 7.2vh, 66px);
+        padding: clamp(7px, 1vh, 11px) clamp(12px, 1.5vw, 16px);
+      }
+
+      .dibut-chat-speaker {
+        display: inline-block;
+        font-size: 0.78rem;
+        font-weight: 800;
+        color: var(--ink-secondary);
+      }
+
+      /* 안전성: 질문 미리보기 (상단 질문 1칸 + 아래 2열 4칸) */
+      .dibut-task-btn.is-full-row {
+        grid-column: 1 / -1;
+        min-height: clamp(50px, 7.2vh, 66px);
+      }
+
+      .mission-result-box {
+        flex-shrink: 0;
+        min-height: clamp(56px, 8vh, 72px);
+        padding: clamp(10px, 1.3vh, 14px) clamp(14px, 1.8vw, 20px);
+        border-radius: 18px;
+        border: 2px solid #e2e8f0;
+        background: rgba(255, 255, 255, 0.92);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .mission-result-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .mission-result-box.is-hint {
+        border-color: #f43f5e;
+        background: #fff1f2;
+        color: #9f1239;
+      }
+
+      .mission-result-box.is-complete {
+        border-color: #10b981;
+        background: #ecfdf5;
+        color: #065f46;
+      }
+
+      .mission-result-text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+        font-size: clamp(0.98rem, 1.5vw, 1.16rem);
+        font-weight: 800;
+        line-height: 1.35;
+      }
+
+      .mission-complete-headline {
+        font-family: var(--font-display);
+        font-size: clamp(1.12rem, 1.75vw, 1.35rem);
+        color: #065f46;
+      }
+
+      @media (max-width: 720px) {
+        .dibut-task-grid {
+          grid-template-columns: 1fr;
+        }
+        .mission-result-box {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .mission-result-actions {
+          justify-content: flex-end;
+        }
+      }
+
+      /* 기존 선택형 미션 스타일 유지 */
+      .mission-box {
+        padding: clamp(18px, 3vh, 28px);
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.86);
+        border: 1.5px solid rgba(255, 255, 255, 0.95);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        flex: 1;
+        min-height: 0;
+        justify-content: center;
+      }
+
+      .mission-question {
+        margin: 0;
+        font-size: clamp(1.2rem, 2vw, 1.55rem);
+        font-weight: 800;
+        line-height: 1.45;
+        color: var(--ink-primary);
+      }
+
+      .mission-options {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .mission-option-btn {
+        padding: 14px 18px;
+        border-radius: 18px;
+        border: 2px solid rgba(203, 213, 225, 0.9);
+        background: rgba(255, 255, 255, 0.92);
+        font-size: clamp(1rem, 1.5vw, 1.18rem);
+        font-weight: 700;
+        color: var(--ink-primary);
+        text-align: left;
+        cursor: pointer;
+        transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      }
+
+      .mission-option-btn:hover {
+        transform: translateY(-1px);
+        border-color: #6366f1;
+      }
+
+      .mission-option-btn.is-correct {
+        border-color: #10b981;
+        background: #ecfdf5;
+        color: #065f46;
+      }
+
+      .mission-option-btn.is-wrong {
+        border-color: #f43f5e;
+        background: #fff1f2;
+        color: #9f1239;
+      }
+
+      /* 약속 체크 3개 */
+      .promise-list {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: clamp(10px, 1.8vh, 16px);
+        flex: 1;
+        min-height: 0;
+      }
+
+      .promise-item {
+        width: 100%;
+        min-height: 64px;
+        padding: clamp(10px, 1.7vh, 16px) 22px;
+        border-radius: 20px;
+        border: 2px solid rgba(255, 255, 255, 0.95);
+        background: rgba(255, 255, 255, 0.84);
+        box-shadow: 0 6px 20px rgba(30, 27, 75, 0.07);
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        cursor: pointer;
+        text-align: left;
+        transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+      }
+
+      .promise-item:hover {
+        transform: translateY(-1px);
+        background: rgba(255, 255, 255, 0.96);
+        border-color: color-mix(in srgb, var(--value-accent) 45%, #ffffff);
+      }
+
+      .promise-item.is-checked {
+        background: color-mix(in srgb, var(--value-accent) 10%, #ffffff);
+        border-color: var(--value-accent);
+      }
+
+      .promise-check-box {
+        width: 34px;
+        height: 34px;
+        border-radius: 11px;
+        border: 2.5px solid #94a3b8;
+        background: #fff;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        transition: background 0.15s ease, border-color 0.15s ease;
+      }
+
+      .promise-item.is-checked .promise-check-box {
+        background: var(--value-accent);
+        border-color: var(--value-accent);
+      }
+
+      .promise-body {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+      }
+
+      .promise-text {
+        font-size: clamp(1.06rem, 1.75vw, 1.34rem);
+        font-weight: 700;
+        line-height: 1.38;
+        color: var(--ink-primary);
+      }
+
+      .promise-source {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #64748b;
+      }
+
+      .promise-counter {
+        font-size: clamp(0.95rem, 1.4vw, 1.1rem);
+        font-weight: 800;
+        color: var(--ink-secondary);
+      }
+
+      /* ===== 배지 획득 연출 (1번: 오븐 열림 + 폭죽) ===== */
+      .badge-reveal-stage {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        text-align: center;
+        position: relative;
+      }
+
+      .oven-frame {
+        position: relative;
+        width: clamp(178px, 25vh, 224px);
+        height: clamp(178px, 25vh, 224px);
+        border-radius: 34px;
+        padding: 16px;
+        background: rgba(255, 255, 255, 0.88);
+        border: 2px solid color-mix(in srgb, var(--value-accent) 45%, #ffffff);
+        box-shadow: 0 18px 46px color-mix(in srgb, var(--value-accent) 26%, transparent),
+          inset 0 2px 6px rgba(255, 255, 255, 1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+
+      .oven-door {
+        position: absolute;
+        inset: 8px;
+        border-radius: 26px;
+        background: linear-gradient(145deg, rgba(255, 255, 255, 0.92), rgba(226, 232, 240, 0.85));
+        border: 2px solid rgba(255, 255, 255, 0.95);
+        display: grid;
+        place-items: center;
+        font-family: var(--font-display);
+        font-size: 1.15rem;
+        color: var(--ink-secondary);
+        transform-origin: bottom center;
+        animation: ovenOpen 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        pointer-events: none;
+      }
+
+      @keyframes ovenOpen {
+        0% {
+          transform: rotateX(0deg) scale(1);
+          opacity: 1;
+        }
+        60% {
+          transform: rotateX(75deg) translateY(20px) scale(0.95);
+          opacity: 0.7;
+        }
+        100% {
+          transform: rotateX(90deg) translateY(40px) scale(0.85);
+          opacity: 0;
+          visibility: hidden;
+        }
+      }
+
+      .earned-badge-emblem {
+        width: 88%;
+        height: 88%;
+        border-radius: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 4px;
+        color: #fff;
+        font-family: var(--font-display);
+        font-size: clamp(1.1rem, 1.9vw, 1.38rem);
+        line-height: 1.2;
+        animation: badgePop 0.65s 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+        overflow: visible;
+      }
+
+      .earned-badge-emblem.is-placeholder-gray {
+        border-radius: 50%;
+        background: linear-gradient(145deg, #cbd5e1, #94a3b8);
+        color: #1e293b;
+        border: 3px solid #ffffff;
+      }
+
+      .earned-badge-emblem img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+      }
+
+      @keyframes badgePop {
+        0% {
+          transform: scale(0.45);
+          opacity: 0;
+        }
+        70% {
+          transform: scale(1.08);
+          opacity: 1;
+        }
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .oven-door,
+        .earned-badge-emblem {
+          animation: none !important;
+        }
+        .oven-door {
+          display: none;
+        }
+      }
+
+      #confetti-canvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 50;
+      }
+
+      /* ===== 다짐서 화면 (스크롤 없이 2단 구성: 15개 약속 + 배지 5개 + 이름·서명 + PNG) ===== */
+      .pledge-shell {
+        width: min(96vw, 1180px);
+        height: 100%;
+        max-height: calc(100dvh - 102px);
+        border-radius: 30px;
+        padding: clamp(14px, 2vh, 22px) clamp(16px, 2.2vw, 26px);
+        display: grid;
+        grid-template-columns: 1.48fr 0.92fr;
+        gap: 18px;
+      }
+
+      .pledge-preview {
+        background: rgba(255, 255, 255, 0.92);
+        border: 2px solid rgba(255, 255, 255, 0.98);
+        border-radius: 22px;
+        padding: 14px 18px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 8px;
+        min-height: 0;
+        box-shadow: 0 10px 28px rgba(30, 27, 75, 0.08);
+      }
+
+      .pledge-doc-head {
+        position: relative;
+        text-align: center;
+        border-bottom: 1.5px solid #e2e8f0;
+        padding-bottom: 6px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+      }
+
+      .pledge-emblem {
+        width: 36px;
+        height: 36px;
+        object-fit: contain;
+        flex-shrink: 0;
+      }
+
+      .pledge-doc-title {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: clamp(1.15rem, 1.85vw, 1.48rem);
+        color: var(--ink-primary);
+      }
+
+      .pledge-doc-meta {
+        font-size: 0.76rem;
+        font-weight: 700;
+        color: var(--ink-secondary);
+      }
+
+      .pledge-15-grid {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 6px;
+        flex: 1;
+        min-height: 0;
+      }
+
+      .pledge-value-box {
+        grid-column: span 2;
+        border-radius: 12px;
+        padding: 6px 8px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 2px;
+        min-height: 0;
+      }
+
+      .pledge-value-box.is-wide {
+        grid-column: span 3;
+      }
+
+      .pledge-value-head {
+        font-family: var(--font-display);
+        font-size: 0.84rem;
+        color: var(--ink-primary);
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .pledge-value-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+
+      .pledge-value-items {
+        margin: 0;
+        padding-left: 14px;
+        font-size: 0.69rem;
+        line-height: 1.28;
+        font-weight: 600;
+        color: var(--ink-secondary);
+      }
+
+      .pledge-badges-block {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        flex-shrink: 0;
+      }
+
+      .pledge-badges-strip {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        flex-shrink: 0;
+      }
+
+      .pledge-mini-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 8px;
+        border-radius: 10px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: var(--ink-primary);
+      }
+
+      .pledge-mini-badge img {
+        width: 24px;
+        height: 26px;
+        object-fit: contain;
+        display: block;
+      }
+
+      .pledge-doc-foot {
+        border-top: 1.5px solid #e2e8f0;
+        padding-top: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-shrink: 0;
+      }
+
+      .pledge-statement-text {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--ink-primary);
+        line-height: 1.35;
+      }
+
+      .pledge-sign-preview {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .pledge-sign-thumb {
+        width: 92px;
+        height: 36px;
+        border-radius: 8px;
+        border: 1px dashed #cbd5e1;
+        background: #fff;
+        object-fit: contain;
+      }
+
+      /* 오른쪽 입력 패널 */
+      .pledge-controls {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 10px;
+        min-height: 0;
+      }
+
+      .control-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .control-label {
+        font-family: var(--font-display);
+        font-size: clamp(1rem, 1.45vw, 1.18rem);
+        color: var(--ink-primary);
+      }
+
+      .glass-input {
+        width: 100%;
+        padding: 12px 16px;
+        border-radius: 16px;
+        border: 2px solid rgba(255, 255, 255, 0.95);
+        background: rgba(255, 255, 255, 0.9);
+        font-size: clamp(1.05rem, 1.5vw, 1.22rem);
+        font-weight: 700;
+        color: var(--ink-primary);
+      }
+
+      .signature-wrap {
+        position: relative;
+        flex: 1;
+        min-height: 120px;
+        border-radius: 18px;
+        border: 2px dashed #94a3b8;
+        background: rgba(255, 255, 255, 0.94);
+        overflow: hidden;
+      }
+
+      #signature-pad {
+        width: 100%;
+        height: 100%;
+        display: block;
+        touch-action: none;
+        cursor: crosshair;
+      }
+
+      .signature-placeholder {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        font-size: 0.96rem;
+        font-weight: 700;
+        color: #94a3b8;
+        pointer-events: none;
+      }
+
+      .pledge-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .pledge-row-btns {
+        display: flex;
+        gap: 8px;
+      }
+
+      .pledge-row-btns .btn {
+        flex: 1;
+        padding: 10px 14px;
+        min-height: 44px;
+        font-size: 0.95rem;
+      }
+
+      .status-hint {
+        min-height: 20px;
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: #be123c;
+        text-align: center;
+      }
+
+      @media (max-width: 960px) {
+        .stage-main {
+          overflow-y: auto;
+          overflow-x: hidden;
+          -webkit-overflow-scrolling: touch;
+          align-items: flex-start;
+        }
+        .stage-main > * {
+          margin-top: auto;
+          margin-bottom: auto;
+        }
+        .pledge-shell {
+          grid-template-columns: 1fr;
+          grid-template-rows: auto auto;
+          height: auto;
+          max-height: none;
+          gap: 14px;
+        }
+        .pledge-15-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .pledge-value-box,
+        .pledge-value-box.is-wide {
+          grid-column: auto;
+        }
+        .pledge-value-box:last-child {
+          grid-column: 1 / -1;
+        }
+        .pledge-badges-strip {
+          flex-wrap: wrap;
+          gap: 6px;
+        }
+        .signature-wrap {
+          flex: none;
+          height: 170px;
+          min-height: 150px;
+        }
+      }
+
+      /* ===== 미리 보기 모달 (예시 둘러보기 · 스티커 인쇄) ===== */
+      .preview-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        background: rgba(30, 27, 75, 0.42);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+
+      .preview-modal-backdrop[hidden] {
+        display: none;
+      }
+
+      .preview-modal-card {
+        width: min(94vw, 960px);
+        max-height: min(92dvh, 840px);
+        border-radius: 30px;
+        padding: clamp(16px, 2.2vh, 24px) clamp(18px, 2.6vw, 28px);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        overflow: hidden;
+      }
+
+      .preview-modal-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-shrink: 0;
+      }
+
+      .preview-modal-title {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: clamp(1.3rem, 2.2vw, 1.75rem);
+        color: var(--ink-primary);
+      }
+
+      .preview-modal-sub {
+        margin: 2px 0 0;
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: var(--ink-secondary);
+      }
+
+      .preview-modal-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        flex-shrink: 0;
+      }
+
+      .preview-modal-actions .btn {
+        min-height: 44px;
+        padding: 9px 18px;
+        font-size: 0.95rem;
+      }
+
+      .preview-modal-body {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: auto;
+      }
+
+      .preview-modal-card .pledge-preview {
+        flex: 1;
+        min-height: 0;
+      }
+
+      .preview-modal-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-shrink: 0;
+      }
+
+      /* 스티커 인쇄 시트 */
+      .sticker-print-sheet {
+        background: #ffffff;
+        border: 2px solid #e2e8f0;
+        border-radius: 20px;
+        padding: 16px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .sticker-sheet-head {
+        text-align: center;
+        border-bottom: 1.5px solid #e2e8f0;
+        padding-bottom: 8px;
+      }
+
+      .sticker-sheet-title {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: clamp(1.1rem, 1.8vw, 1.38rem);
+        color: var(--ink-primary);
+      }
+
+      .sticker-sheet-desc {
+        margin: 2px 0 0;
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: var(--ink-muted);
+      }
+
+      .sticker-sheet-grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .sticker-cut-cell {
+        border: 2px dashed #cbd5e1;
+        border-radius: 16px;
+        padding: 8px 6px;
+        background: #f8fafc;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        text-align: center;
+      }
+
+      .sticker-cut-cell img {
+        width: clamp(54px, 7vw, 76px);
+        height: clamp(54px, 7vw, 76px);
+        object-fit: contain;
+        display: block;
+      }
+
+      .sticker-cut-label {
+        font-family: var(--font-display);
+        font-size: 0.82rem;
+        color: var(--ink-primary);
+        white-space: nowrap;
+      }
+
+      @media (max-width: 760px) {
+        .sticker-sheet-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .select-mobile-fallback {
+          width: min(94vw, 720px);
+          padding: clamp(18px, 3vw, 28px);
+          gap: 16px;
+        }
+        .select-mobile-card:last-child:nth-child(odd) {
+          grid-column: 1 / -1;
+          width: min(100%, 310px);
+          justify-self: center;
+        }
+        .step-card {
+          height: auto;
+          max-height: none;
+        }
+        .step-card:has(.comic-single-wrap) {
+          height: 100%;
+          min-height: min(100%, 420px);
+        }
+        .start-screen {
+          height: auto;
+          min-height: 100%;
+          gap: 14px;
+        }
+      }
+
+      @media (max-height: 640px) {
+        .stage-main {
+          overflow-y: auto;
+          overflow-x: hidden;
+          -webkit-overflow-scrolling: touch;
+          align-items: flex-start;
+        }
+        .stage-main > * {
+          margin-top: auto;
+          margin-bottom: auto;
+        }
+        .start-screen {
+          height: auto;
+          min-height: 100%;
+          gap: 12px;
+        }
+        .step-card {
+          height: auto;
+          max-height: none;
+        }
+        .step-card:has(.comic-single-wrap) {
+          height: 100%;
+        }
+      }
+
+      @media (max-width: 1240px) {
+        .select-guide-card {
+          min-width: 142px;
+          padding: clamp(10px, 1.5vh, 16px) clamp(10px, 1.2vw, 14px);
+          gap: 8px;
+        }
+      }
+
+      /* ===== 휴대폰 (~390px): 한 줄에 하나씩 세로 정렬 ===== */
+      @media (max-width: 560px) {
+        html,
+        body,
+        #app-root {
+          overflow-x: hidden;
+        }
+        .top-bar {
+          width: min(96vw, 100%);
+          margin-top: 8px;
+          padding: 8px 12px;
+          gap: 8px;
+          flex-wrap: wrap;
+        }
+        .top-bar-brand {
+          flex: 1 1 0%;
+          min-width: 0;
+        }
+        .top-bar-title {
+          font-size: 1rem;
+          white-space: normal;
+          word-break: keep-all;
+        }
+        .top-bar-sub {
+          display: none;
+        }
+        .sound-toggle-btn {
+          min-height: 44px;
+          padding: 7px 12px;
+          font-size: 0.84rem;
+        }
+        .badge-tray {
+          order: 3;
+          width: 100%;
+          justify-content: space-between;
+          gap: 5px;
+        }
+        .tray-slot {
+          flex: 1;
+          justify-content: center;
+          padding: 5px 4px;
+        }
+        .tray-label {
+          display: none;
+        }
+        .stage-main {
+          padding: 10px 10px 14px;
+        }
+        .start-top-bar {
+          gap: 8px;
+        }
+        .start-top-notice {
+          font-size: 0.82rem;
+          padding: 8px 12px;
+        }
+        .start-center-card {
+          width: 100%;
+          padding: 18px 16px;
+          border-radius: 24px;
+          gap: 10px;
+        }
+        .start-title {
+          font-size: 1.85rem;
+        }
+        .start-subtitle {
+          font-size: 1rem;
+        }
+        .start-desc {
+          font-size: 0.94rem;
+        }
+        .start-bottom-group {
+          width: 100%;
+        }
+        .start-bottom-btns {
+          width: 100%;
+          grid-template-columns: 1fr;
+          gap: 8px;
+        }
+        .btn-gallery-entry {
+          min-height: 48px;
+          font-size: 0.95rem;
+        }
+        .btn-primary {
+          min-height: 50px;
+          padding: 12px 20px;
+          font-size: 1.02rem;
+        }
+        .btn-secondary {
+          min-height: 46px;
+          padding: 10px 16px;
+          font-size: 0.94rem;
+        }
+        .select-mobile-fallback {
+          width: 100%;
+          padding: 16px 14px;
+          border-radius: 24px;
+          gap: 12px;
+        }
+        .select-mobile-grid {
+          grid-template-columns: 1fr;
+          gap: 9px;
+        }
+        .select-mobile-card {
+          flex-direction: row;
+          justify-content: flex-start;
+          text-align: left;
+          gap: 12px;
+          padding: 10px 14px;
+          min-height: 58px;
+        }
+        .select-mobile-card:last-child:nth-child(odd) {
+          grid-column: auto;
+          width: 100%;
+          justify-self: stretch;
+        }
+        .select-mobile-card .stamp-value-name {
+          flex: 1;
+          font-size: 1.04rem;
+        }
+        #btn-go-pledge-mobile {
+          width: 100%;
+        }
+        .step-card {
+          width: 100%;
+          padding: 14px;
+          border-radius: 24px;
+          gap: 10px;
+        }
+        .step-header {
+          gap: 8px;
+        }
+        .step-header > div {
+          min-width: 0;
+        }
+        .step-title {
+          font-size: 1.48rem;
+        }
+        #btn-header-select,
+        #btn-gallery-home,
+        #btn-mission-gallery-home {
+          min-height: 44px;
+          padding: 8px 12px;
+          font-size: 0.86rem;
+        }
+        .step-footer {
+          flex-wrap: wrap;
+          gap: 8px;
+        }
+        .step-footer .promise-counter {
+          order: -1;
+          width: 100%;
+          text-align: center;
+          font-size: 0.9rem;
+        }
+        .step-footer .btn {
+          flex: 1 1 0%;
+          min-width: 0;
+        }
+        .gallery-grid {
+          flex-direction: column;
+          flex-wrap: nowrap;
+          align-content: stretch;
+          gap: 10px;
+        }
+        .gallery-card {
+          width: 100%;
+          max-width: none;
+        }
+        .comic-stage-frame {
+          border-radius: 18px;
+        }
+        .comic-sound-gate {
+          padding: 10px 12px;
+          gap: 8px;
+        }
+        .comic-sound-gate-text {
+          font-size: 0.9rem;
+          padding: 6px 12px;
+        }
+        .comic-sound-gate .btn-primary {
+          min-height: 44px;
+          padding: 10px 18px;
+          font-size: 0.96rem;
+        }
+        .comic-bubble {
+          padding: 5px 8px;
+          border-width: 2px;
+          border-radius: 12px;
+          gap: 1px;
+        }
+        .comic-bubble.pos-side-left {
+          left: 2.5%;
+          top: 5%;
+          max-width: 44%;
+        }
+        .comic-bubble.pos-corner-left {
+          left: 2%;
+          top: 2.5%;
+          max-width: 42%;
+        }
+        .comic-bubble.pos-above-left {
+          left: 2%;
+          top: 2%;
+          max-width: 68%;
+        }
+        .comic-bubble-speaker {
+          font-size: 0.68rem;
+        }
+        .comic-bubble-line {
+          font-size: 0.74rem;
+          line-height: 1.24;
+        }
+        .description-box {
+          padding: 18px 14px;
+        }
+        .description-text {
+          font-size: 1.14rem;
+        }
+        .dibut-device-card {
+          padding: 10px;
+        }
+        .dibut-task-btn {
+          min-height: 54px;
+          padding: 10px 12px;
+        }
+        .dibut-notify-row {
+          padding: 8px 10px;
+        }
+        .dibut-close-btn {
+          min-width: 58px;
+          min-height: 44px;
+        }
+        .dibut-task-label {
+          font-size: 0.94rem;
+        }
+        .mission-result-actions {
+          width: 100%;
+        }
+        .mission-result-actions .btn {
+          flex: 1;
+          min-height: 46px;
+        }
+        .promise-item {
+          min-height: 58px;
+          padding: 12px 14px;
+          gap: 12px;
+        }
+        .promise-text {
+          font-size: 0.98rem;
+        }
+        .pledge-shell {
+          width: 100%;
+          padding: 12px;
+          border-radius: 24px;
+          gap: 12px;
+        }
+        .pledge-preview {
+          padding: 12px;
+        }
+        .pledge-15-grid {
+          grid-template-columns: 1fr;
+        }
+        .pledge-value-box,
+        .pledge-value-box.is-wide,
+        .pledge-value-box:last-child {
+          grid-column: auto;
+        }
+        .pledge-doc-foot {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 8px;
+        }
+        .signature-wrap {
+          flex: none;
+          height: 155px;
+          min-height: 150px;
+        }
+        .pledge-row-btns {
+          flex-direction: column;
+        }
+        .pledge-row-btns .btn {
+          width: 100%;
+          min-height: 46px;
+        }
+        .preview-modal-backdrop {
+          padding: 8px;
+        }
+        .preview-modal-card {
+          width: 96vw;
+          max-height: 94dvh;
+          padding: 14px;
+          border-radius: 22px;
+        }
+        .preview-modal-head {
+          flex-direction: column;
+          align-items: stretch;
+          gap: 8px;
+        }
+        .preview-modal-actions {
+          width: 100%;
+        }
+        .preview-modal-actions .btn {
+          flex: 1;
+        }
+        .sticker-sheet-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* ===== 노트북·전자칠판 (1280px 이상): 뒷자리에서도 잘 보이는 큰 글씨·그림 ===== */
+      @media (min-width: 1280px) {
+        .top-bar {
+          width: min(94vw, 1340px);
+          min-height: 68px;
+          padding: 10px 22px;
+        }
+        .top-bar-title {
+          font-size: clamp(1.25rem, 1.5vw, 1.55rem);
+        }
+        .top-bar-sub {
+          font-size: 0.94rem;
+        }
+        .tray-dot {
+          width: 32px;
+          height: 34px;
+        }
+        .tray-label {
+          font-size: 0.94rem;
+        }
+        .sound-toggle-btn {
+          font-size: 0.98rem;
+          padding: 9px 16px;
+          min-height: 44px;
+        }
+        .start-top-bar {
+          width: min(94vw, 1340px);
+        }
+        .start-top-notice {
+          font-size: clamp(1rem, 1.25vw, 1.18rem);
+        }
+        .start-center-card {
+          width: min(92vw, 760px);
+          padding: clamp(28px, 4vh, 46px) clamp(32px, 4.5vw, 56px);
+        }
+        .start-title {
+          font-size: clamp(2.5rem, 3.6vw, 3.65rem);
+        }
+        .start-subtitle {
+          font-size: clamp(1.2rem, 1.55vw, 1.48rem);
+        }
+        .start-desc {
+          font-size: clamp(1.1rem, 1.4vw, 1.3rem);
+          max-width: 580px;
+        }
+        .start-bottom-btns {
+          width: min(94vw, 780px);
+          gap: 12px;
+        }
+        .btn-gallery-entry {
+          min-height: 50px;
+          font-size: clamp(0.95rem, 1.1vw, 1.08rem);
+        }
+        .select-stamp-slot {
+          width: min(14.5%, 215px);
+        }
+        .select-guide-card {
+          width: 14.8%;
+          min-width: 184px;
+          padding: 18px 16px;
+        }
+        .select-guide-title {
+          font-size: clamp(1.1rem, 1.5vw, 1.38rem);
+        }
+        .select-guide-desc {
+          font-size: clamp(0.88rem, 1.1vw, 1.02rem);
+        }
+        .stamp-value-name {
+          font-size: clamp(1.05rem, 1.5vw, 1.34rem);
+        }
+        .step-card {
+          width: min(94vw, 1220px);
+          padding: clamp(22px, 3vh, 36px) clamp(26px, 3.5vw, 46px);
+        }
+        .step-kicker {
+          font-size: clamp(1.05rem, 1.35vw, 1.24rem);
+        }
+        .step-title {
+          font-size: clamp(2rem, 2.8vw, 2.8rem);
+        }
+        .description-text {
+          font-size: clamp(1.5rem, 2.25vw, 2.15rem);
+        }
+        .comic-bubble {
+          padding: clamp(10px, 1.2vh, 15px) clamp(14px, 1.5vw, 20px);
+        }
+        .comic-bubble-speaker {
+          font-size: clamp(0.9rem, 1.1vw, 1.1rem);
+        }
+        .comic-bubble-line {
+          font-size: clamp(1.04rem, 1.35vw, 1.36rem);
+        }
+        .mission-badge-tag {
+          font-size: clamp(1rem, 1.25vw, 1.18rem);
+          padding: 5px 14px;
+        }
+        .mission-title {
+          font-size: clamp(1.4rem, 1.9vw, 1.85rem);
+        }
+        .mission-situation {
+          font-size: clamp(1.08rem, 1.35vw, 1.28rem);
+        }
+        .mission-instruction {
+          font-size: clamp(1.24rem, 1.65vw, 1.58rem);
+        }
+        .dibut-device-title {
+          font-size: clamp(1.12rem, 1.45vw, 1.34rem);
+        }
+        .dibut-task-emoji {
+          font-size: clamp(2rem, 2.8vw, 2.8rem);
+        }
+        .dibut-task-label {
+          font-size: clamp(1.1rem, 1.4vw, 1.34rem);
+        }
+        .mission-result-text {
+          font-size: clamp(1.08rem, 1.35vw, 1.28rem);
+        }
+        .promise-text {
+          font-size: clamp(1.2rem, 1.55vw, 1.52rem);
+        }
+        .oven-frame {
+          width: clamp(210px, 27vh, 260px);
+          height: clamp(210px, 27vh, 260px);
+        }
+        .btn-primary {
+          min-height: 60px;
+          padding: 16px 36px;
+          font-size: clamp(1.18rem, 1.5vw, 1.42rem);
+        }
+        .btn-secondary {
+          min-height: 54px;
+          font-size: clamp(1.04rem, 1.3vw, 1.2rem);
+        }
+        .pledge-shell {
+          width: min(95vw, 1340px);
+          gap: 22px;
+        }
+        .pledge-value-head {
+          font-size: clamp(0.92rem, 1.05vw, 1.04rem);
+        }
+        .pledge-value-items {
+          font-size: clamp(0.76rem, 0.85vw, 0.86rem);
+        }
+        .preview-modal-card {
+          width: min(94vw, 1120px);
+        }
+      }
+
+      @media print {
+        body {
+          background: #ffffff !important;
+          height: auto !important;
+          overflow: visible !important;
+        }
+        #app-root,
+        .preview-modal-head,
+        .preview-modal-foot {
+          display: none !important;
+        }
+        .preview-modal-backdrop {
+          position: static !important;
+          background: #ffffff !important;
+          backdrop-filter: none !important;
+          padding: 0 !important;
+          display: block !important;
+        }
+        .preview-modal-card {
+          width: 100% !important;
+          max-height: none !important;
+          box-shadow: none !important;
+          border: none !important;
+          background: #ffffff !important;
+          padding: 0 !important;
+          overflow: visible !important;
+        }
+        .preview-modal-body {
+          overflow: visible !important;
+        }
+        .sticker-print-sheet {
+          border: none !important;
+          padding: 6mm !important;
+        }
+        .sticker-sheet-grid {
+          grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+          gap: 6mm !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app-root">
+      <div class="bg-cover-stage" id="bg-cover-stage">
+        <img
+          id="bg-cover-image"
+          class="bg-cover-image"
+          src="./src/assets/images/bakery_recipe_spread_bg_1797415431368.jpg"
+          alt=""
+        />
+      </div>
+      <div class="bg-soft-veil" id="bg-soft-veil"></div>
+
+      <header class="top-bar glass-panel" id="top-bar" hidden>
+        <div class="top-bar-brand">
+          <div class="top-bar-title" id="top-bar-title">AI·에듀테크 활용 약속</div>
+          <div class="top-bar-sub" id="top-bar-sub">반짝 약속 베이커리</div>
+        </div>
+        <div class="badge-tray" id="badge-tray" aria-label="모은 배지"></div>
+        <button
+          type="button"
+          class="sound-toggle-btn"
+          id="btn-global-sound"
+          aria-pressed="true"
+          aria-label="전체 소리 켜기 또는 끄기"
+        ></button>
+      </header>
+
+      <main class="stage-main" id="stage-main"></main>
+      <div class="select-overlay-layer" id="select-overlay-layer" hidden></div>
+      <canvas id="confetti-canvas" hidden></canvas>
+    </div>
+    <div class="preview-modal-backdrop" id="preview-modal-backdrop" hidden role="dialog" aria-modal="true"></div>
+
+    <script>
+      /* =========================================================================
+         [여기만 고치세요] 학교명 · 제작자 · 설명 · 약속 · 만화 · 미션 · 배지 설정
+         - 아래 내용만 수정하면 시작 화면, 가치 선택, 각 단계, 다짐서 PNG까지 한 번에 반영됩니다.
+         - 만화(comic)와 미션(mission)을 비워 두면 자동으로 '설명'부터 시작합니다.
+         - 그림·만화·목소리에 isAiGenerated: true 를 넣으면 바로 아래에 '생성형 AI로 제작'이 표시됩니다.
+      ========================================================================= */
+      const APP_CONTENT = {
+        topGuidelineLine:
+          '서울특별시교육청 「AI·에듀테크 공교육 도입 및 활용 가이드라인」을 바탕으로 만들었습니다.',
+        schoolName: '', // 예: '서울○○초등학교' (비워 두면 표시하지 않습니다)
+        schoolEmblem: '', // 첨부 교표 이미지 경로 (예: './src/assets/images/school_emblem.png')
+        creatorName: '조혜승 선생님',
+        appTitle: 'AI·에듀테크 활용 약속',
+        conceptSubtitle: '반짝 약속 베이커리 · 5단 케이크 레시피',
+        startDescription:
+          '다섯 가지 핵심 가치 도장을 하나씩 모으며, 디벗과 AI·에듀테크를 바르게 사용하는 나만의 다짐서를 완성해 보아요.',
+        pledgeTitle: 'AI·에듀테크 활용 다짐서',
+        pledgeStatement:
+          '나는 다섯 가지 핵심 가치의 약속 15가지를 기억하며, 디벗과 AI·에듀테크를 바르고 안전하게 활용하겠습니다.',
+        bgImage: './src/assets/images/bakery_recipe_spread_bg_1797415431368.jpg',
+        bgImageCredit: '배경 그림: 생성형 AI로 제작',
+        badgeImageCredit: '배지 그림: 생성형 AI로 제작',
+        comicMediaCredit: '그림·목소리: 생성형 AI로 제작',
+        aiGeneratedText: '생성형 AI로 제작',
+
+        /* 5대 핵심 가치 및 배경 그림 도장 좌표(x, y는 16:9 레시피 책 원 위치 %) */
+        values: [
+          {
+            id: 'agency',
+            order: 1,
+            name: '주도성',
+            layerName: '1단 시트',
+            color: '#FF4D8D',
+            stampPos: { x: 40.9, y: 40.0 },
+            comic: [
+              {
+                imageUrl: './src/assets/images/comic_agency_1.jpg',
+                audioUrl: './src/assets/audio/comic_agency_1.wav',
+                speaker: '하늘',
+                line: '와, 태블릿으로 자료가 금방 나오네!',
+                bubblePos: 'pos-side-left',
+                tailDir: 'tail-right',
+                isAiGenerated: true,
+              },
+              {
+                imageUrl: './src/assets/images/comic_agency_2.jpg',
+                audioUrl: './src/assets/audio/comic_agency_2.wav',
+                speaker: '하늘',
+                line: '확인 안 하고 이대로 바로 베껴 쓸까?',
+                bubblePos: 'pos-side-left',
+                tailDir: 'tail-right',
+                isAiGenerated: true,
+              },
+              {
+                imageUrl: './src/assets/images/comic_agency_3.jpg',
+                audioUrl: './src/assets/audio/comic_agency_3.wav',
+                speaker: '선생님',
+                line: '잠깐! 맞는지 책이랑 같이 확인해 보자.',
+                bubblePos: 'pos-above-left',
+                tailDir: 'tail-right',
+                isAiGenerated: true,
+              },
+              {
+                imageUrl: './src/assets/images/comic_agency_4.jpg',
+                audioUrl: './src/assets/audio/comic_agency_4.wav',
+                speaker: '하늘',
+                line: '책과 선생님께 확인하니 마음이 놓여요!',
+                bubblePos: 'pos-above-left',
+                tailDir: 'tail-down',
+                isAiGenerated: true,
+              },
+            ],
+            description: '기술은 나를 돕는 도구이고, 판단과 선택은 내가 스스로 해요.',
+            descriptionMedia: {
+              imageUrl: '',
+              audioUrl: '',
+              isAiGenerated: false,
+            },
+            mission: {
+              type: 'order',
+              title: '디벗 탐구, 무엇부터 할까?',
+              situation: '사회 시간, 디벗으로 우리 고장 조사를 막 시작하려고 해요.',
+              instruction: '스스로 생각하고 확인하며 공부하도록, 할 일을 먼저 할 순서대로 1번부터 눌러요.',
+              deviceLabel: '📝 디벗 탐구 메모장',
+              items: [
+                { emoji: '📱', text: '디벗으로 필요한 자료 찾아보기', order: 2 },
+                { emoji: '✏️', text: '내 생각과 찾은 내용을 정리해 발표하기', order: 4 },
+                { emoji: '💭', text: '공책에 내가 알고 있는 것부터 먼저 생각하기', order: 1 },
+                { emoji: '📖', text: '찾은 내용이 맞는지 교과서·선생님께 확인하기', order: 3 },
+              ],
+              hint: '디벗을 켜기 전에 내가 먼저 생각하고, 찾은 뒤에는 꼭 다시 확인해야 해요!',
+              takeaway: '디벗을 쓰기 전에 먼저 생각하고, 찾은 정보는 꼭 확인하며 공부해요.',
+            },
+            promises: [
+              {
+                text: '디벗과 에듀테크를 활용하기 전에 스스로 먼저 생각하는 시간을 갖겠습니다.',
+                source: '활용 전·40쪽',
+              },
+              {
+                text: '찾은 정보가 맞는지 책이나 선생님께 여쭤보며 다시 확인하겠습니다.',
+                source: '활용 중·40쪽',
+              },
+              {
+                text: '디벗을 사용할 때 학습 목적과 오락 목적을 스스로 구분하고 자제하겠습니다.',
+                source: '활용 후·41쪽',
+              },
+            ],
+            badge: {
+              name: '주도성 배지',
+              imageUrl: './src/assets/images/badge_1_agency.png',
+              isAiGenerated: true,
+            },
+          },
+          {
+            id: 'purposefulness',
+            order: 2,
+            name: '합목적성',
+            layerName: '2단 크림',
+            color: '#FF9F1C',
+            stampPos: { x: 58.6, y: 40.0 },
+            comic: [
+              {
+                imageUrl: './src/assets/images/comic_purposefulness_1.jpg',
+                audioUrl: './src/assets/audio/comic_purposefulness_1.wav',
+                speaker: '하늘',
+                line: '오늘 과학 조사, 태블릿으로 찾아볼까?',
+                bubblePos: 'pos-side-left',
+                tailDir: 'tail-right',
+                isAiGenerated: true,
+              },
+              {
+                imageUrl: './src/assets/images/comic_purposefulness_2.jpg',
+                audioUrl: './src/assets/audio/comic_purposefulness_2.wav',
+                speaker: '하늘',
+                line: '어, 몰래 재미있는 게임 잠깐만 할까?',
+                bubblePos: 'pos-side-left',
+                tailDir: 'tail-right',
+                isAiGenerated: true,
+              },
+              {
+                imageUrl: './src/assets/images/comic_purposefulness_3.jpg',
+                audioUrl: './src/assets/audio/comic_purposefulness_3.wav',
+                speaker: '선생님',
+                line: '하늘아, 지금 우리 수업 목표가 무엇이지?',
+                bubblePos: 'pos-above-left',
+                tailDir: 'tail-right',
+                isAiGenerated: true,
+              },
+              {
+                imageUrl: './src/assets/images/comic_purposefulness_4.jpg',
+                audioUrl: './src/assets/audio/comic_purposefulness_4.wav',
+                speaker: '하늘',
+                line: '맞아요! 수업 공부에만 집중해서 쓸게요.',
+                bubblePos: 'pos-above-left',
+                tailDir: 'tail-down',
+                isAiGenerated: true,
+              },
+            ],
+            description: '기술 자체가 목적이 아니라, 배움과 성장에 도움 될 때만 써요.',
+            descriptionMedia: {
+              imageUrl: '',
+              audioUrl: '',
+              isAiGenerated: false,
+            },
+            mission: {
+              type: 'close',
+              title: '공부와 상관없는 알림 닫기',
+              situation: '과학 시간, 디벗으로 식물 관찰 조사를 하는 중인데 알림이 여러 개 떴어요.',
+              instruction: '공부와 상관없는 알림만 오른쪽 ✕ 버튼을 눌러 닫아요.',
+              deviceLabel: '🔔 디벗 알림 창',
+              items: [
+                { emoji: '🔬', text: '과학실 식물 도감 — 잎 모양 검색 결과', shouldClose: false },
+                { emoji: '🎮', text: '인기 게임 — 새 캐릭터 무료 뽑기 티켓 도착!', shouldClose: true },
+                { emoji: '📝', text: '모둠 관찰 일지 — 짝꿍이 식물 사진을 올렸어요', shouldClose: false },
+                { emoji: '🎬', text: '웃긴 숏츠 영상 — 친구들이 많이 본 고양이 모음', shouldClose: true },
+                { emoji: '🎁', text: '웹툰 앱 — 오늘의 출석 도장 찍고 쿠키 받기!', shouldClose: true },
+              ],
+              hint: '과학 공부가 필요한 알림은 남기고, 게임·영상·웹툰 알림만 ✕로 닫아 주세요!',
+              takeaway: '단순한 호기심이나 재미가 아니라, 수업 목표에 꼭 맞게 디벗을 써요.',
+            },
+            promises: [
+              {
+                text: '디벗과 에듀테크는 공부를 위한 도구이므로 수업 목적으로만 사용하겠습니다.',
+                source: '활용 전·40쪽',
+              },
+              {
+                text: '단순한 호기심이나 재미가 아니라, 해결하려는 학습 목표에 맞게 활용하겠습니다.',
+                source: '활용 중·40쪽',
+              },
+              {
+                text: '활용하는 동안 학습 목적 없이 무분별하게 사용하지 않겠습니다.',
+                source: '활용 후·41쪽',
+              },
+            ],
+            badge: {
+              name: '합목적성 배지',
+              imageUrl: './src/assets/images/badge_2_purposefulness.png',
+              isAiGenerated: true,
+            },
+          },
+          {
+            id: 'inclusiveness',
+            order: 3,
+            name: '포용성',
+            layerName: '3단 과일',
+            color: '#10B981',
+            stampPos: { x: 71.5, y: 40.0 },
+            comic: [
+              {
+                imageUrl: './src/assets/images/comic_inclusiveness_1.jpg',
+                audioUrl: './src/assets/audio/comic_inclusiveness_1.wav',
+                speaker: '하늘',
+                line: '모둠 발표 자료, 태블릿으로 같이 만들자!',
+                bubblePos: 'pos-corner-left',
+                tailDir: 'tail-right',
+                isAiGenerated: true,
+              },
+              {
+                imageUrl: './src/assets/images/comic_inclusiveness_2.jpg',
+                audioUrl: './src/assets/audio/comic_inclusiveness_2.wav',
+                speaker: '하늘',
+                line: '느리니까 비켜 봐, 나 혼자 다 할래.',
+                bubblePos: 'pos-corner-left',
+                tailDir: 'tail-right',
+                isAiGenerated: true,
+              },
+              {
+                imageUrl: './src/assets/images/comic_inclusiveness_3.jpg',
+                audioUrl: './src/assets/audio/comic_inclusiveness_3.wav',
+                speaker: '민준',
+                line: '하늘아, 나도 함께 참여하고 싶어.',
+                bubblePos: 'pos-corner-left',
+                tailDir: 'tail-right',
+                isAiGenerated: true,
+              },
+              {
+                imageUrl: './src/assets/images/comic_inclusiveness_4.jpg',
+                audioUrl: './src/assets/audio/comic_inclusiveness_4.wav',
+                speaker: '하늘',
+                line: '미안해! 우리 차례대로 같이 채워 넣자.',
+                bubblePos: 'pos-corner-left',
+                tailDir: 'tail-right',
+                isAiGenerated: true,
+              },
+            ],
+            description: '누구에게만 유리하지 않게, 모든 친구가 함께 참여해 배워요.',
+            descriptionMedia: {
+              imageUrl: '',
+              audioUrl: '',
+              isAiGenerated: false,
+            },
+            mission: {
+              type: 'transform',
+              title: '속상한 말을 따뜻한 말로 바꾸기',
+              situation: '모둠 발표 자료를 함께 만들며 디벗 채팅방에서 이야기를 나누고 있어요.',
+              instruction: '친구를 속상하게 하는 말풍선만 눌러, 함께하는 따뜻한 말로 바꾸어요.',
+              deviceLabel: '💬 우리 모둠 발표 채팅방',
+              items: [
+                {
+                  emoji: '🙋',
+                  speaker: '민준',
+                  text: '내가 표지 그림이랑 제목을 맡아도 될까?',
+                  needsFix: false,
+                },
+                {
+                  emoji: '💬',
+                  speaker: '나',
+                  text: '타자가 너무 느려. 비켜 봐, 내가 혼자 다 쓸게.',
+                  needsFix: true,
+                  fixedText: '천천히 써도 괜찮아! 옆에서 우리 같이 나누어 쓰자.',
+                },
+                {
+                  emoji: '💬',
+                  speaker: '나',
+                  text: '고마워! 서로 잘하는 부분을 나누어서 같이 만들자.',
+                  needsFix: false,
+                },
+                {
+                  emoji: '👧',
+                  speaker: '수아',
+                  text: '실수하면 안 되니까 발표는 잘하는 사람만 나가자.',
+                  needsFix: true,
+                  fixedText: '서로 응원하면서 한 사람씩 차례대로 함께 발표하자.',
+                },
+              ],
+              hint: '이미 배려하는 말은 그대로 두고, 친구를 재촉하거나 빼놓으려는 말풍선만 눌러 보세요!',
+              takeaway: '혼자 앞서가지 않고, 친구를 존중하는 말과 행동으로 함께 배워요.',
+            },
+            promises: [
+              {
+                text: '선생님 또는 친구와 함께 협력하며 사용하는 자세를 생각하고 준비하겠습니다.',
+                source: '활용 전·40쪽',
+              },
+              {
+                text: '디벗과 에듀테크를 쓸 때 온오프라인에서 친구와 다른 사람을 존중하는 말과 행동을 하겠습니다.',
+                source: '활용 중·40쪽',
+              },
+              {
+                text: '나 혼자만의 성취가 아니라, 친구들과 함께 성장하도록 노력하겠습니다.',
+                source: '활용 후·41쪽',
+              },
+            ],
+            badge: {
+              name: '포용성 배지',
+              imageUrl: './src/assets/images/badge_3_inclusiveness.png',
+              isAiGenerated: true,
+            },
+          },
+          {
+            id: 'safety',
+            order: 4,
+            name: '안전성',
+            layerName: '4단 글레이즈',
+            color: '#0EA5E9',
+            stampPos: { x: 40.9, y: 62.4 },
+            comic: [
+              {
+                imageUrl: './src/assets/images/comic_safety_1.jpg',
+                audioUrl: './src/assets/audio/comic_safety_1.wav',
+                speaker: '하늘',
+                line: '학습 사이트에 들어가서 퀴즈를 풀어 볼까?',
+                bubblePos: 'pos-side-left',
+                tailDir: 'tail-right',
+                isAiGenerated: true,
+              },
+              {
+                imageUrl: './src/assets/images/comic_safety_2.jpg',
+                audioUrl: './src/assets/audio/comic_safety_2.wav',
+                speaker: '하늘',
+                line: '어? 이름이랑 집 주소, 전화번호를 적으래!',
+                bubblePos: 'pos-side-left',
+                tailDir: 'tail-right',
+                isAiGenerated: true,
+              },
+              {
+                imageUrl: './src/assets/images/comic_safety_3.jpg',
+                audioUrl: './src/assets/audio/comic_safety_3.wav',
+                speaker: '선생님',
+                line: '잠깐! 개인정보는 함부로 입력하면 안 돼.',
+                bubblePos: 'pos-above-left',
+                tailDir: 'tail-right',
+                isAiGenerated: true,
+              },
+              {
+                imageUrl: './src/assets/images/comic_safety_4.jpg',
+                audioUrl: './src/assets/audio/comic_safety_4.wav',
+                speaker: '하늘',
+                line: '휴, 개인정보를 입력하지 않고 바로 닫았어요!',
+                bubblePos: 'pos-above-left',
+                tailDir: 'tail-down',
+                isAiGenerated: true,
+              },
+            ],
+            description: '몸과 마음의 안전, 그리고 소중한 개인정보를 빈틈없이 지켜요.',
+            descriptionMedia: {
+              imageUrl: '',
+              audioUrl: '',
+              isAiGenerated: false,
+            },
+            mission: {
+              type: 'mask',
+              title: '올리기 전에 개인정보 가리기',
+              situation: '학습 질문 게시판에 궁금한 점을 올리기 직전, 내 글에 담긴 정보를 다시 확인해요.',
+              instruction: '질문을 올리기 전에 남에게 보여 주면 안 되는 개인정보만 눌러서 🔒 가리세요.',
+              deviceLabel: '🛡️ 질문 올리기 전 미리보기',
+              items: [
+                {
+                  emoji: '❓',
+                  text: '질문 내용: 옛날 사람들이 길을 찾던 방법을 알고 싶어요!',
+                  isPrivate: false,
+                  fullWidth: true,
+                },
+                {
+                  emoji: '📛',
+                  text: '이름·전화번호: 김하늘 (010-1234-5678)',
+                  isPrivate: true,
+                  maskedText: '🔒 이름과 전화번호를 안전하게 가렸어요!',
+                },
+                {
+                  emoji: '📚',
+                  text: '공부할 단원: 4학년 사회 2단원 (42쪽)',
+                  isPrivate: false,
+                },
+                {
+                  emoji: '🏠',
+                  text: '집 주소: ○○구 △△아파트 102동 504호',
+                  isPrivate: true,
+                  maskedText: '🔒 집 주소를 안전하게 가렸어요!',
+                },
+                {
+                  emoji: '🔑',
+                  text: '디벗 비밀번호: haneul420* (계정 암호)',
+                  isPrivate: true,
+                  maskedText: '🔒 디벗 계정 비밀번호를 가렸어요!',
+                },
+              ],
+              hint: '질문 내용과 공부할 단원은 남기고, 이름·전화번호·집 주소·비밀번호만 눌러 가려 주세요!',
+              takeaway: '이름·주소·전화번호와 디벗 계정 정보는 남에게 보이지 않게 소중히 지켜요.',
+            },
+            promises: [
+              {
+                text: '이름·주소·전화번호 같은 개인정보와 디벗 계정 정보를 남에게 알리거나 입력하지 않겠습니다.',
+                source: '활용 전·40쪽',
+              },
+              {
+                text: '수업 중 디벗으로 게임이나 유튜브, SNS 등 수업과 관련 없는 내용을 보지 않겠습니다.',
+                source: '활용 중·40쪽',
+              },
+              {
+                text: '불편하거나 이상한 내용을 보았을 때는 선생님이나 부모님께 바로 이야기하겠습니다.',
+                source: '활용 후·41쪽',
+              },
+            ],
+            badge: {
+              name: '안전성 배지',
+              imageUrl: './src/assets/images/badge_4_safety.png',
+              isAiGenerated: true,
+            },
+          },
+          {
+            id: 'transparency',
+            order: 5,
+            name: '투명성',
+            layerName: '5단 토핑',
+            color: '#8B5CF6',
+            stampPos: { x: 60.3, y: 62.4 },
+            comic: [
+              {
+                imageUrl: './src/assets/images/comic_transparency_1.jpg',
+                audioUrl: './src/assets/audio/comic_transparency_1.wav',
+                speaker: '하늘',
+                line: '멋진 사진이랑 글을 발표 자료에 넣었어!',
+                bubblePos: 'pos-side-left',
+                tailDir: 'tail-right',
+                isAiGenerated: true,
+              },
+              {
+                imageUrl: './src/assets/images/comic_transparency_2.jpg',
+                audioUrl: './src/assets/audio/comic_transparency_2.wav',
+                speaker: '하늘',
+                line: '출처는 빼고 내가 다 쓴 것처럼 낼까?',
+                bubblePos: 'pos-side-left',
+                tailDir: 'tail-right',
+                isAiGenerated: true,
+              },
+              {
+                imageUrl: './src/assets/images/comic_transparency_3.jpg',
+                audioUrl: './src/assets/audio/comic_transparency_3.wav',
+                speaker: '선생님',
+                line: '어디서 가져온 자료인지 출처를 꼭 적어야 해.',
+                bubblePos: 'pos-above-left',
+                tailDir: 'tail-right',
+                isAiGenerated: true,
+              },
+              {
+                imageUrl: './src/assets/images/comic_transparency_4.jpg',
+                audioUrl: './src/assets/audio/comic_transparency_4.wav',
+                speaker: '하늘',
+                line: '어디서 찾았는지 출처를 정확히 적었어요!',
+                bubblePos: 'pos-above-left',
+                tailDir: 'tail-down',
+                isAiGenerated: true,
+              },
+            ],
+            description: '무엇을 어떻게 활용했는지 누구나 알 수 있게 밝혀 믿음을 지켜요.',
+            descriptionMedia: {
+              imageUrl: '',
+              audioUrl: '',
+              isAiGenerated: false,
+            },
+            mission: {
+              type: 'sticker',
+              title: '가져온 자료에 출처 스티커 붙이기',
+              situation: '국어 발표 자료를 다 만들고, 제출하기 전에 마지막으로 살펴보고 있어요.',
+              instruction: '밖에서 가져오거나 AI로 만든 자료만 눌러, 출처 스티커를 붙여요.',
+              deviceLabel: '📊 디벗 발표 자료 편집기',
+              items: [
+                {
+                  emoji: '🖼️',
+                  text: '백과사전에서 찾아 넣은 우리 고장 문화재 사진',
+                  needsCitation: true,
+                  sourceTag: '🏷️ 출처: 디지털 백과사전',
+                },
+                {
+                  emoji: '💡',
+                  text: '문화재를 보고 내가 직접 쓴 감상과 궁금한 점',
+                  needsCitation: false,
+                },
+                {
+                  emoji: '🤖',
+                  text: '생성형 AI로 만들어 표지에 넣은 안내 그림',
+                  needsCitation: true,
+                  sourceTag: '🏷️ 출처: 생성형 AI로 제작',
+                },
+                {
+                  emoji: '🖍️',
+                  text: '모둠 친구와 종이에 그려 사진 찍은 우리 동네 지도',
+                  needsCitation: false,
+                },
+              ],
+              hint: '내가 직접 쓰거나 그린 것은 그대로 두고, 백과사전이나 AI에서 가져온 자료만 눌러 주세요!',
+              takeaway: '내가 생각한 부분과 가져온 자료를 구분해 출처를 정직하게 밝혀요.',
+            },
+            promises: [
+              {
+                text: '선생님께 디벗과 에듀테크를 어디까지 써도 되는지 미리 안내받겠습니다.',
+                source: '활용 전·40쪽',
+              },
+              {
+                text: '결과물에서 가져온 자료의 출처를 정직하게 밝히고 표시하겠습니다.',
+                source: '활용 중·40쪽',
+              },
+              {
+                text: '가져온 자료의 출처와 내가 스스로 생각한 부분을 구분하여 밝히겠습니다.',
+                source: '활용 후·41쪽',
+              },
+            ],
+            badge: {
+              name: '투명성 배지',
+              imageUrl: './src/assets/images/badge_5_transparency.png',
+              isAiGenerated: true,
+            },
+          },
+        ],
+      };
+
+      /* =========================================================================
+         메모리 전용 상태 (어디에도 저장하거나 전송하지 않음)
+      ========================================================================= */
+      function createInitialState() {
+        return {
+          screen: 'start', // 'start' | 'select' | 'gallery' | 'missionGallery' | 'value' | 'pledge'
+          activeValueIndex: 0,
+          activeSubStep: 'description', // 'comic' | 'description' | 'mission' | 'promises' | 'badge'
+          comicCutIndex: 0,
+          comicGatePending: false,
+          comicStandalone: false,
+          missionStandalone: false,
+          soundEnabled: true,
+          earnedIds: [],
+          checkedPromises: {}, // { [valueId]: [false, false, false] }
+          missionSolved: {}, // { [missionKey]: boolean }
+          missionSelected: {}, // { [missionKey]: number | null }
+          missionOrderProgress: {}, // { [missionKey]: number }
+          missionDoneMap: {}, // { [missionKey]: { [idx]: boolean } }
+          missionWrongIdx: {}, // { [missionKey]: number | null }
+          missionShowHint: {}, // { [missionKey]: boolean }
+          studentName: '',
+          signatureDataUrl: '',
+          pledgeMessage: '',
+        };
+      }
+
+      let state = createInitialState();
+      let comicTimerId = null;
+      let comicRafId = null;
+      let comicResizeHandler = null;
+      let comicOrientHandler = null;
+      let sigResizeHandler = null;
+      let sigOrientHandler = null;
+      const comicAudio = new Audio();
+      comicAudio.preload = 'auto';
+
+      function clearComicTimer() {
+        if (comicTimerId !== null) {
+          clearTimeout(comicTimerId);
+          comicTimerId = null;
+        }
+        if (comicRafId !== null) {
+          cancelAnimationFrame(comicRafId);
+          comicRafId = null;
+        }
+        if (comicResizeHandler !== null) {
+          window.removeEventListener('resize', comicResizeHandler);
+          comicResizeHandler = null;
+        }
+        if (comicOrientHandler !== null) {
+          window.removeEventListener('orientationchange', comicOrientHandler);
+          comicOrientHandler = null;
+        }
+        if (sigResizeHandler !== null) {
+          window.removeEventListener('resize', sigResizeHandler);
+          sigResizeHandler = null;
+        }
+        if (sigOrientHandler !== null) {
+          window.removeEventListener('orientationchange', sigOrientHandler);
+          sigOrientHandler = null;
+        }
+        comicAudio.onended = null;
+        comicAudio.onerror = null;
+        if (!comicAudio.paused) {
+          comicAudio.pause();
+        }
+      }
+
+      const bgCoverStage = document.getElementById('bg-cover-stage');
+      const bgCoverImage = document.getElementById('bg-cover-image');
+      const bgSoftVeil = document.getElementById('bg-soft-veil');
+      const topBar = document.getElementById('top-bar');
+      const topBarTitle = document.getElementById('top-bar-title');
+      const topBarSub = document.getElementById('top-bar-sub');
+      const badgeTray = document.getElementById('badge-tray');
+      const btnGlobalSound = document.getElementById('btn-global-sound');
+      const stageMain = document.getElementById('stage-main');
+      const selectOverlayLayer = document.getElementById('select-overlay-layer');
+      const confettiCanvas = document.getElementById('confetti-canvas');
+
+      function normalizeRelativePath(src) {
+        const raw = String(src || '').trim();
+        if (!raw) return '';
+        if (/^(data:|blob:|https?:)/i.test(raw)) return raw;
+        return raw.replace(/^\/+/, './').replace(/^(?!\.\/)/, './');
+      }
+
+      function getAssetCandidates(src) {
+        const base = normalizeRelativePath(src);
+        if (!base || /^(data:|blob:|https?:)/i.test(base)) return base ? [base] : [];
+        const out = [];
+        const push = (u) => {
+          if (u && !out.includes(u)) out.push(u);
+        };
+        push(base);
+        const clean = base.replace(/^\.\//, '');
+        if (clean.startsWith('public/')) {
+          push('./' + clean.slice('public/'.length));
+        } else {
+          push('./public/' + clean);
+        }
+        if (clean.includes('src/assets/images/')) {
+          const fileOnly = clean.split('src/assets/images/').pop();
+          push('./img/' + fileOnly);
+          push('./public/img/' + fileOnly);
+          push('./assets/images/' + fileOnly);
+          push('./public/assets/images/' + fileOnly);
+        } else if (clean.includes('src/assets/audio/')) {
+          const fileOnly = clean.split('src/assets/audio/').pop();
+          push('./audio/' + fileOnly);
+          push('./public/audio/' + fileOnly);
+          push('./assets/audio/' + fileOnly);
+          push('./public/assets/audio/' + fileOnly);
+        } else if (/^(?:public\/)?img\//.test(clean)) {
+          const fileOnly = clean.replace(/^(?:public\/)?img\//, '');
+          push('./img/' + fileOnly);
+          push('./public/img/' + fileOnly);
+          push('./src/assets/images/' + fileOnly);
+          push('./public/src/assets/images/' + fileOnly);
+        } else if (/^(?:public\/)?audio\//.test(clean)) {
+          const fileOnly = clean.replace(/^(?:public\/)?audio\//, '');
+          push('./audio/' + fileOnly);
+          push('./public/audio/' + fileOnly);
+          push('./src/assets/audio/' + fileOnly);
+          push('./public/src/assets/audio/' + fileOnly);
+        }
+        return out;
+      }
+
+      function tryNextImageFallback(img) {
+        if (!img) return;
+        const orig = img.dataset.origSrc || img.getAttribute('src') || '';
+        if (!orig || orig.startsWith('data:') || orig.startsWith('blob:')) return;
+        if (!img.dataset.origSrc) img.dataset.origSrc = orig;
+        const candidates = getAssetCandidates(img.dataset.origSrc);
+        const nextIdx = Number(img.dataset.fallbackIdx || '0') + 1;
+        if (nextIdx < candidates.length) {
+          img.dataset.fallbackIdx = String(nextIdx);
+          img.src = candidates[nextIdx];
+        }
+      }
+
+      document.addEventListener(
+        'error',
+        (e) => {
+          const target = e.target;
+          if (target && target.tagName === 'IMG') {
+            tryNextImageFallback(target);
+          }
+        },
+        true,
+      );
+
+      bgCoverImage.src = normalizeRelativePath(APP_CONTENT.bgImage);
+
+      function updateSoundButtonUI() {
+        if (!btnGlobalSound) return;
+        const on = state.soundEnabled;
+        btnGlobalSound.setAttribute('aria-pressed', String(on));
+        btnGlobalSound.classList.toggle('is-muted', !on);
+        const iconSvg = on
+          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>'
+          : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>';
+        btnGlobalSound.innerHTML = `${iconSvg}<span>${on ? '소리 켜짐' : '소리 꺼짐'}</span>`;
+      }
+
+      btnGlobalSound.addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        updateSoundButtonUI();
+        if (state.screen === 'value' && state.activeSubStep === 'comic') {
+          if (state.soundEnabled) {
+            state.comicGatePending = false;
+          } else {
+            state.comicGatePending = false;
+          }
+          render();
+        }
+      });
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getMissionKey(val) {
+        return state.missionStandalone ? `solo:${val.id}` : val.id;
+      }
+
+      function resetMissionScope(key) {
+        delete state.missionSolved[key];
+        delete state.missionSelected[key];
+        delete state.missionOrderProgress[key];
+        delete state.missionDoneMap[key];
+        delete state.missionWrongIdx[key];
+        delete state.missionShowHint[key];
+      }
+
+      function getStepsForValue(val) {
+        const steps = [];
+        if (Array.isArray(val.comic) && val.comic.length > 0) steps.push('comic');
+        steps.push('description');
+        if (val.mission && (val.mission.question || val.mission.type)) steps.push('mission');
+        steps.push('promises');
+        steps.push('badge');
+        return steps;
+      }
+
+      function isBadgeEarned(valueId) {
+        return state.earnedIds.includes(valueId);
+      }
+
+      function allBadgesEarned() {
+        return APP_CONTENT.values.every((v) => isBadgeEarned(v.id));
+      }
+
+      function getPromiseChecks(valueId) {
+        if (!state.checkedPromises[valueId]) {
+          state.checkedPromises[valueId] = [false, false, false];
+        }
+        return state.checkedPromises[valueId];
+      }
+
+      function startValueFlow(index) {
+        const val = APP_CONTENT.values[index];
+        const steps = getStepsForValue(val);
+        state.screen = 'value';
+        state.activeValueIndex = index;
+        state.activeSubStep = steps[0];
+        state.comicCutIndex = 0;
+        state.comicStandalone = false;
+        state.missionStandalone = false;
+        state.comicGatePending = steps[0] === 'comic' && state.soundEnabled;
+        render();
+      }
+
+      function startGalleryComic(index) {
+        state.screen = 'value';
+        state.activeValueIndex = index;
+        state.activeSubStep = 'comic';
+        state.comicCutIndex = 0;
+        state.comicStandalone = true;
+        state.missionStandalone = false;
+        state.comicGatePending = state.soundEnabled;
+        render();
+      }
+
+      function startGalleryMission(index) {
+        const val = APP_CONTENT.values[index];
+        state.screen = 'value';
+        state.activeValueIndex = index;
+        state.activeSubStep = 'mission';
+        state.comicStandalone = false;
+        state.missionStandalone = true;
+        resetMissionScope(`solo:${val.id}`);
+        render();
+      }
+
+      function formatTodayKorean() {
+        const now = new Date();
+        return `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일`;
+      }
+
+      function renderTopBar() {
+        updateSoundButtonUI();
+        if (state.screen === 'start') {
+          topBar.hidden = true;
+          return;
+        }
+        if (btnGlobalSound.parentElement !== topBar) {
+          topBar.appendChild(btnGlobalSound);
+        }
+        topBar.hidden = false;
+        topBarTitle.textContent = APP_CONTENT.schoolName
+          ? `${APP_CONTENT.schoolName} · ${APP_CONTENT.appTitle}`
+          : APP_CONTENT.appTitle;
+
+        if (state.screen === 'select') {
+          topBarSub.textContent = `${APP_CONTENT.conceptSubtitle} · 5개 중 ${state.earnedIds.length}개 모음`;
+        } else if (state.screen === 'gallery') {
+          topBarSub.textContent = '만화 모아보기 · 보고 싶은 이야기를 골라 보세요';
+        } else if (state.screen === 'missionGallery') {
+          topBarSub.textContent = '미션 모아보기 · 해 보고 싶은 미션을 골라 보세요';
+        } else if (state.screen === 'value') {
+          const val = APP_CONTENT.values[state.activeValueIndex];
+          if (state.comicStandalone) {
+            topBarSub.textContent = `만화 모아보기 · ${val.order}. ${val.name}`;
+          } else if (state.missionStandalone) {
+            topBarSub.textContent = `미션 모아보기 · ${val.order}. ${val.name}`;
+          } else {
+            const stepLabelMap = {
+              comic: '만화',
+              description: '설명',
+              mission: '상황 미션',
+              promises: '약속 체크',
+              badge: '배지 받기',
+            };
+            topBarSub.textContent = `${val.order}번째 가치 · ${val.name} (${stepLabelMap[state.activeSubStep]})`;
+          }
+        } else {
+          topBarSub.textContent = `${APP_CONTENT.pledgeTitle} 완성하기`;
+        }
+
+        badgeTray.innerHTML = APP_CONTENT.values
+          .map((val, idx) => {
+            const earned = isBadgeEarned(val.id);
+            const isCurrent =
+              state.screen === 'value' &&
+              !state.comicStandalone &&
+              !state.missionStandalone &&
+              state.activeValueIndex === idx;
+            const dotInner = val.badge.imageUrl
+              ? `<img src="${escapeHtml(val.badge.imageUrl)}" alt="${escapeHtml(val.badge.name)}" />`
+              : `<span style="width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:${earned ? val.color : '#94a3b8'};">${val.order}</span>`;
+            const currentStyle = isCurrent ? `box-shadow: 0 0 0 2.5px ${val.color}, 0 6px 16px ${val.color}33;` : '';
+            return `
+              <div class="tray-slot ${earned ? 'is-earned' : 'is-locked'} ${isCurrent ? 'is-current' : ''}" style="${currentStyle}" title="${escapeHtml(val.badge.name)}">
+                <span class="tray-dot">${dotInner}</span>
+                <span class="tray-label">${escapeHtml(val.name)}</span>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function renderStartScreen() {
+        const emblemHtml = APP_CONTENT.schoolEmblem
+          ? `<img class="school-emblem-start" src="${escapeHtml(APP_CONTENT.schoolEmblem)}" alt="학교 교표" />`
+          : '';
+        const schoolHtml = APP_CONTENT.schoolName
+          ? `<div class="school-heading">${escapeHtml(APP_CONTENT.schoolName)}</div>`
+          : '';
+        stageMain.innerHTML = `
+          <section class="start-screen" aria-label="시작 화면">
+            <div class="start-top-bar" id="start-top-bar">
+              <div class="start-top-spacer" aria-hidden="true"></div>
+              <div class="start-top-notice glass-plate">${escapeHtml(APP_CONTENT.topGuidelineLine)}</div>
+            </div>
+            <div class="start-center-card glass-panel">
+              ${emblemHtml}
+              ${schoolHtml}
+              <h1 class="start-title">${escapeHtml(APP_CONTENT.appTitle)}</h1>
+              <p class="start-subtitle">${escapeHtml(APP_CONTENT.conceptSubtitle)}</p>
+              <p class="start-desc">${escapeHtml(APP_CONTENT.startDescription)}</p>
+              <div class="start-creator">만든이 · ${escapeHtml(APP_CONTENT.creatorName)}</div>
+              <button type="button" class="btn btn-primary" id="btn-start-app">
+                약속 여행 시작하기
+              </button>
+            </div>
+            <div class="start-bottom-group">
+              <div class="start-bottom-btns">
+                <button type="button" class="btn btn-secondary btn-gallery-entry" id="btn-open-sticker-print">
+                  스티커 인쇄
+                </button>
+                <button type="button" class="btn btn-secondary btn-gallery-entry" id="btn-open-gallery">
+                  만화 모아보기
+                </button>
+                <button type="button" class="btn btn-secondary btn-gallery-entry" id="btn-open-mission-gallery">
+                  미션 모아보기
+                </button>
+                <button type="button" class="btn btn-secondary btn-gallery-entry" id="btn-open-example-preview">
+                  예시 둘러보기
+                </button>
+              </div>
+              <div class="start-bottom-credit">${escapeHtml(APP_CONTENT.bgImageCredit)}</div>
+            </div>
+          </section>
+        `;
+        const startTopBar = document.getElementById('start-top-bar');
+        if (startTopBar) {
+          startTopBar.appendChild(btnGlobalSound);
+        }
+        document.getElementById('btn-start-app').addEventListener('click', () => {
+          state.screen = 'select';
+          render();
+        });
+        document.getElementById('btn-open-sticker-print').addEventListener('click', () => {
+          openStickerPrintModal();
+        });
+        document.getElementById('btn-open-gallery').addEventListener('click', () => {
+          state.screen = 'gallery';
+          render();
+        });
+        document.getElementById('btn-open-mission-gallery').addEventListener('click', () => {
+          state.screen = 'missionGallery';
+          render();
+        });
+        document.getElementById('btn-open-example-preview').addEventListener('click', () => {
+          openExamplePledgeModal();
+        });
+      }
+
+      function renderGalleryScreen() {
+        const cardsHtml = APP_CONTENT.values
+          .map((val, idx) => {
+            const thumb = val.comic && val.comic[0] ? val.comic[0].imageUrl : '';
+            const isBottomRow = idx >= 3;
+            return `
+              <button
+                type="button"
+                class="gallery-card ${isBottomRow ? 'is-bottom-row' : ''}"
+                data-gallery-index="${idx}"
+                style="border-color: color-mix(in srgb, ${val.color} 40%, #ffffff);"
+              >
+                <div class="gallery-thumb-wrap">
+                  ${thumb ? `<img src="${escapeHtml(thumb)}" alt="${escapeHtml(val.name)} 만화 대표 장면" />` : ''}
+                </div>
+                <div class="gallery-card-meta">
+                  <span class="gallery-card-title">
+                    <span class="gallery-card-dot" style="background:${val.color};"></span>
+                    <span>${val.order}. ${escapeHtml(val.name)}</span>
+                  </span>
+                  <span class="gallery-card-action">바로 보기</span>
+                </div>
+              </button>
+            `;
+          })
+          .join('');
+
+        stageMain.innerHTML = `
+          <section class="step-card glass-panel" style="--value-accent: #ec4899;" aria-label="만화 모아보기">
+            <div class="step-header">
+              <div>
+                <div class="step-kicker">${escapeHtml(APP_CONTENT.conceptSubtitle)} · 5대 핵심 가치</div>
+                <h1 class="step-title">만화 모아보기</h1>
+              </div>
+              <button type="button" class="btn btn-secondary" id="btn-gallery-home" style="padding:10px 18px;min-height:44px;font-size:0.95rem;">
+                처음으로
+              </button>
+            </div>
+            <div class="step-body">
+              <div class="gallery-grid">${cardsHtml}</div>
+            </div>
+            <div class="step-footer" style="justify-content:space-between;">
+              <span class="ai-credit-note">만화를 보아도 배지 진행에는 영향을 주지 않아요.</span>
+              <span class="ai-credit-note">${escapeHtml(APP_CONTENT.comicMediaCredit)}</span>
+            </div>
+          </section>
+        `;
+
+        document.getElementById('btn-gallery-home').addEventListener('click', () => {
+          state.screen = 'start';
+          render();
+        });
+
+        document.querySelectorAll('[data-gallery-index]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-gallery-index'));
+            startGalleryComic(idx);
+          });
+        });
+      }
+
+      function renderMissionGalleryScreen() {
+        const emojiByValueId = {
+          agency: '📝',
+          purposefulness: '🔔',
+          inclusiveness: '💬',
+          safety: '🛡️',
+          transparency: '📊',
+        };
+        const cardsHtml = APP_CONTENT.values
+          .map((val, idx) => {
+            const m = val.mission;
+            if (!m) return '';
+            const icon = emojiByValueId[val.id] || '🎯';
+            return `
+              <button
+                type="button"
+                class="gallery-card"
+                data-mission-gallery-index="${idx}"
+                style="border-color: color-mix(in srgb, ${val.color} 40%, #ffffff);"
+              >
+                <div class="gallery-thumb-wrap">
+                  <div class="mission-gallery-preview" style="background: color-mix(in srgb, ${val.color} 8%, #f8fafc);">
+                    <span class="mission-gallery-emoji" aria-hidden="true">${icon}</span>
+                    <span class="mission-gallery-title">${escapeHtml(m.title)}</span>
+                    <span class="mission-gallery-device">${escapeHtml(m.deviceLabel || '')}</span>
+                  </div>
+                </div>
+                <div class="gallery-card-meta">
+                  <span class="gallery-card-title">
+                    <span class="gallery-card-dot" style="background:${val.color};"></span>
+                    <span>${val.order}. ${escapeHtml(val.name)}</span>
+                  </span>
+                  <span class="gallery-card-action">해 보기</span>
+                </div>
+              </button>
+            `;
+          })
+          .join('');
+
+        stageMain.innerHTML = `
+          <section class="step-card glass-panel" style="--value-accent: #ec4899;" aria-label="미션 모아보기">
+            <div class="step-header">
+              <div>
+                <div class="step-kicker">${escapeHtml(APP_CONTENT.conceptSubtitle)} · 5대 핵심 가치</div>
+                <h1 class="step-title">미션 모아보기</h1>
+              </div>
+              <button type="button" class="btn btn-secondary" id="btn-mission-gallery-home" style="padding:10px 18px;min-height:44px;font-size:0.95rem;">
+                처음으로
+              </button>
+            </div>
+            <div class="step-body">
+              <div class="gallery-grid">${cardsHtml}</div>
+            </div>
+            <div class="step-footer" style="justify-content:space-between;">
+              <span class="ai-credit-note">미션을 해 보아도 배지 진행에는 영향을 주지 않아요.</span>
+              <span class="ai-credit-note">다섯 가지 디벗 상황 미션</span>
+            </div>
+          </section>
+        `;
+
+        document.getElementById('btn-mission-gallery-home').addEventListener('click', () => {
+          state.screen = 'start';
+          render();
+        });
+
+        document.querySelectorAll('[data-mission-gallery-index]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-mission-gallery-index'));
+            startGalleryMission(idx);
+          });
+        });
+      }
+
+      function renderSelectScreen() {
+        const doneCount = state.earnedIds.length;
+        const readyForPledge = allBadgesEarned();
+
+        selectOverlayLayer.hidden = false;
+
+        const stampsHtml = APP_CONTENT.values
+          .map((val, idx) => {
+            const earned = isBadgeEarned(val.id);
+            const emblemContent = val.badge.imageUrl
+              ? `<img src="${escapeHtml(val.badge.imageUrl)}" alt="${escapeHtml(val.badge.name)}" />`
+              : `<span style="width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:${earned ? val.color : '#94a3b8'};">${escapeHtml(val.name)}</span>`;
+            const borderGlow = earned
+              ? `border-color: ${val.color}; box-shadow: 0 12px 32px ${val.color}44, inset 0 2px 4px rgba(255,255,255,0.95);`
+              : '';
+            return `
+              <button
+                type="button"
+                class="select-stamp-slot ${earned ? 'is-earned' : 'is-uncollected'}"
+                style="left: ${val.stampPos.x}%; top: ${val.stampPos.y}%; ${borderGlow}"
+                data-value-index="${idx}"
+              >
+                <div class="stamp-badge-visual">${emblemContent}</div>
+                <div class="stamp-value-name">${val.order}. ${escapeHtml(val.name)}</div>
+                <div class="stamp-status-text">${earned ? '배지 완성!' : '눌러서 시작'}</div>
+              </button>
+            `;
+          })
+          .join('');
+
+        const guideHtml = `
+          <div class="select-guide-card glass-panel">
+            <div class="select-guide-title">다섯 가지<br />약속 도장</div>
+            <div class="select-guide-desc">오른쪽 다섯 칸을 눌러 약속 배지를 모아 보세요.</div>
+            <div class="select-guide-count">${doneCount} / 5 완료</div>
+            <button
+              type="button"
+              class="btn btn-primary"
+              id="btn-go-pledge-desktop"
+              style="padding: 10px 14px; min-height: 44px; font-size: 0.94rem; width: 100%;"
+              ${readyForPledge ? '' : 'disabled'}
+            >
+              다짐서 만들기
+            </button>
+          </div>
+        `;
+
+        selectOverlayLayer.innerHTML = guideHtml + stampsHtml;
+
+        /* 좁은 화면(세로 화면)용 대체 UI */
+        const mobileCardsHtml = APP_CONTENT.values
+          .map((val, idx) => {
+            const earned = isBadgeEarned(val.id);
+            const iconHtml = val.badge.imageUrl
+              ? `<img src="${escapeHtml(val.badge.imageUrl)}" alt="${escapeHtml(val.badge.name)}" style="width:46px;height:52px;object-fit:contain;" />`
+              : `<span style="width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;background:${earned ? val.color : '#94a3b8'};">${val.order}</span>`;
+            return `
+              <button
+                type="button"
+                class="select-mobile-card ${earned ? 'is-earned' : 'is-uncollected'}"
+                data-value-index="${idx}"
+              >
+                ${iconHtml}
+                <span class="stamp-value-name">${escapeHtml(val.name)}</span>
+                <span class="stamp-status-text">${earned ? '배지 완성!' : '눌러서 시작'}</span>
+              </button>
+            `;
+          })
+          .join('');
+
+        stageMain.innerHTML = `
+          <section class="select-mobile-fallback glass-panel" aria-label="가치 선택">
+            <div class="select-guide-title">다섯 가지 약속 도장 (${doneCount} / 5)</div>
+            <div class="select-mobile-grid">${mobileCardsHtml}</div>
+            <button
+              type="button"
+              class="btn btn-primary"
+              id="btn-go-pledge-mobile"
+              ${readyForPledge ? '' : 'disabled'}
+            >
+              다짐서 만들기
+            </button>
+          </section>
+        `;
+
+        document.querySelectorAll('[data-value-index]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-value-index'));
+            startValueFlow(idx);
+          });
+        });
+
+        const desktopPledgeBtn = document.getElementById('btn-go-pledge-desktop');
+        if (desktopPledgeBtn) {
+          desktopPledgeBtn.addEventListener('click', () => {
+            state.screen = 'pledge';
+            render();
+          });
+        }
+
+        const mobilePledgeBtn = document.getElementById('btn-go-pledge-mobile');
+        if (mobilePledgeBtn) {
+          mobilePledgeBtn.addEventListener('click', () => {
+            state.screen = 'pledge';
+            render();
+          });
+        }
+      }
+
+      function renderValueScreen() {
+        const val = APP_CONTENT.values[state.activeValueIndex];
+        const steps = getStepsForValue(val);
+        const stepIdx = steps.indexOf(state.activeSubStep);
+        const subStep = state.activeSubStep;
+
+        let bodyHtml = '';
+        let footerHtml = '';
+
+        if (subStep === 'comic') {
+          const totalCuts = val.comic.length;
+          const cutIdx = Math.min(state.comicCutIndex, totalCuts - 1);
+          const panel = val.comic[cutIdx];
+          const bubblePos = panel.bubblePos || 'pos-side-left';
+          const tailDir = panel.tailDir || 'tail-right';
+          const isGate = state.comicGatePending && state.soundEnabled;
+          const aiCredit = panel.isAiGenerated
+            ? `<div class="ai-credit-note">${escapeHtml(APP_CONTENT.comicMediaCredit)}</div>`
+            : '';
+
+          const gateHtml = isGate
+            ? `
+              <div class="comic-sound-gate">
+                <p class="comic-sound-gate-text">등장인물의 목소리와 함께 만화를 볼까요?</p>
+                <button type="button" class="btn btn-primary" id="btn-comic-start-sound">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                  </svg>
+                  소리 켜고 보기
+                </button>
+              </div>
+            `
+            : `
+              <div class="comic-bubble ${bubblePos} ${tailDir}">
+                ${panel.speaker ? `<span class="comic-bubble-speaker">${escapeHtml(panel.speaker)}</span>` : ''}
+                <span class="comic-bubble-line">${escapeHtml(panel.line || '')}</span>
+              </div>
+            `;
+
+          bodyHtml = `
+            <div class="comic-single-wrap">
+              <div class="comic-frame-area">
+                <div class="comic-stage-frame">
+                  <img src="${escapeHtml(panel.imageUrl)}" alt="${escapeHtml(val.name)} 만화 장면" />
+                  ${gateHtml}
+                </div>
+              </div>
+              ${aiCredit}
+            </div>
+          `;
+          footerHtml = `
+            <div class="comic-progress-track" aria-label="만화 진행률">
+              <div class="comic-progress-fill" id="comic-progress-fill"></div>
+            </div>
+          `;
+        } else if (subStep === 'description') {
+          const media = val.descriptionMedia || {};
+          const imgHtml = media.imageUrl
+            ? `
+              <div style="display:flex;flex-direction:column;align-items:center;gap:6px;max-height:36vh;">
+                <img src="${escapeHtml(media.imageUrl)}" alt="${escapeHtml(val.name)}" style="max-height:28vh;border-radius:16px;object-fit:contain;" />
+                ${media.isAiGenerated ? `<div class="ai-credit-note">${escapeHtml(APP_CONTENT.aiGeneratedText)}</div>` : ''}
+              </div>
+            `
+            : '';
+          const audioHtml = media.audioUrl
+            ? `
+              <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+                <audio controls src="${escapeHtml(media.audioUrl)}"></audio>
+                ${media.isAiGenerated ? `<div class="ai-credit-note">${escapeHtml(APP_CONTENT.aiGeneratedText)}</div>` : ''}
+              </div>
+            `
+            : '';
+          bodyHtml = `
+            <div class="description-box">
+              ${imgHtml}
+              <p class="description-text">${escapeHtml(val.description)}</p>
+              ${audioHtml}
+            </div>
+          `;
+          const prevLabel = stepIdx > 0 ? '이전으로' : '가치 고르기';
+          const nextLabel = steps[stepIdx + 1] === 'mission' ? '상황 미션으로' : '약속 체크하기';
+          footerHtml = `
+            <button type="button" class="btn btn-secondary" id="btn-step-back">${prevLabel}</button>
+            <button type="button" class="btn btn-primary" id="btn-step-next">${nextLabel}</button>
+          `;
+        } else if (subStep === 'mission') {
+          const m = val.mission;
+          const mKey = getMissionKey(val);
+          const items = m.items || [];
+          const wrongIdx = state.missionWrongIdx[mKey];
+          const showHint = Boolean(state.missionShowHint[mKey]);
+          const doneMap = state.missionDoneMap[mKey] || {};
+
+          if (m.type === 'order' || m.type === 'close' || m.type === 'transform' || m.type === 'mask' || m.type === 'sticker') {
+            let totalTargets = items.length;
+            let progress = 0;
+            let guideText = '';
+            let neutralPrompt = '';
+            let deviceBodyHtml = '';
+
+            if (m.type === 'order') {
+              progress = Number(state.missionOrderProgress[mKey] || 0);
+              totalTargets = items.length;
+              const solvedNow = Boolean(state.missionSolved[mKey]) || progress >= totalTargets;
+              guideText = solvedNow ? '순서 완성!' : `${progress + 1}번 고르기`;
+              neutralPrompt = '1번부터 알맞은 순서를 차례대로 눌러 보세요.';
+              const cardsHtml = items
+                .map((item, idx) => {
+                  const isDone = item.order <= progress;
+                  const isWrong = wrongIdx === idx;
+                  let cls = 'dibut-task-btn';
+                  if (isDone) cls += ' is-done';
+                  else if (isWrong) cls += ' is-wrong';
+                  return `
+                    <button type="button" class="${cls}" data-mission-action-idx="${idx}" ${isDone ? 'disabled' : ''} aria-pressed="${isDone}">
+                      <span class="dibut-task-emoji" aria-hidden="true">${escapeHtml(item.emoji)}</span>
+                      <span class="dibut-task-label">${escapeHtml(item.text)}</span>
+                      <span class="dibut-order-badge" aria-label="${isDone ? `${item.order}번 완료` : '순서 미선택'}">${isDone ? item.order : '?'}</span>
+                    </button>
+                  `;
+                })
+                .join('');
+              deviceBodyHtml = `<div class="dibut-task-grid">${cardsHtml}</div>`;
+            } else if (m.type === 'close') {
+              const targetIdxs = items.map((it, i) => (it.shouldClose ? i : -1)).filter((i) => i >= 0);
+              totalTargets = targetIdxs.length;
+              progress = targetIdxs.filter((i) => Boolean(doneMap[i])).length;
+              const solvedNow = Boolean(state.missionSolved[mKey]) || progress >= totalTargets;
+              guideText = solvedNow ? '정리 끝!' : `${totalTargets - progress}개 닫기`;
+              neutralPrompt = '공부와 상관없는 알림의 오른쪽 ✕ 버튼을 눌러 닫아 보세요.';
+              const rowsHtml = items
+                .map((item, idx) => {
+                  const isDone = Boolean(doneMap[idx]);
+                  const isWrong = wrongIdx === idx;
+                  let rowCls = 'dibut-notify-row';
+                  if (isDone) rowCls += ' is-done';
+                  else if (isWrong) rowCls += ' is-wrong';
+                  return `
+                    <div class="${rowCls}" data-mission-row-idx="${idx}">
+                      <span class="dibut-task-emoji" aria-hidden="true">${escapeHtml(item.emoji)}</span>
+                      <span class="dibut-task-label">${escapeHtml(item.text)}</span>
+                      <button
+                        type="button"
+                        class="dibut-close-btn ${isDone ? 'is-done' : ''}"
+                        data-mission-action-idx="${idx}"
+                        ${isDone ? 'disabled' : ''}
+                        aria-label="${escapeHtml(item.text)} 알림 닫기"
+                      >
+                        ${isDone ? '✓ 닫음' : '✕ 닫기'}
+                      </button>
+                    </div>
+                  `;
+                })
+                .join('');
+              deviceBodyHtml = `<div class="dibut-notify-list">${rowsHtml}</div>`;
+            } else if (m.type === 'transform') {
+              const targetIdxs = items.map((it, i) => (it.needsFix ? i : -1)).filter((i) => i >= 0);
+              totalTargets = targetIdxs.length;
+              progress = targetIdxs.filter((i) => Boolean(doneMap[i])).length;
+              const solvedNow = Boolean(state.missionSolved[mKey]) || progress >= totalTargets;
+              guideText = solvedNow ? '모두 따뜻해졌어요!' : `${totalTargets - progress}개 바꾸기`;
+              neutralPrompt = '친구를 속상하게 하는 말풍선을 찾아 눌러 보세요.';
+              const chatHtml = items
+                .map((item, idx) => {
+                  const isDone = Boolean(doneMap[idx]);
+                  const isWrong = wrongIdx === idx;
+                  let cls = 'dibut-task-btn dibut-chat-btn';
+                  if (isDone) cls += ' is-done';
+                  else if (isWrong) cls += ' is-wrong';
+                  const shownText = isDone && item.fixedText ? item.fixedText : item.text;
+                  const shownEmoji = isDone ? '🤗' : item.emoji;
+                  return `
+                    <button type="button" class="${cls}" data-mission-action-idx="${idx}" ${isDone ? 'disabled' : ''} aria-pressed="${isDone}">
+                      <span class="dibut-task-emoji" aria-hidden="true">${escapeHtml(shownEmoji)}</span>
+                      <span class="dibut-task-text-stack">
+                        <span class="dibut-chat-speaker">${escapeHtml(item.speaker)}</span>
+                        <span class="dibut-task-label">${escapeHtml(shownText)}</span>
+                      </span>
+                      <span class="dibut-status-pill">${isDone ? '✨ 따뜻한 말' : '💬 말풍선'}</span>
+                    </button>
+                  `;
+                })
+                .join('');
+              deviceBodyHtml = `<div class="dibut-chat-list">${chatHtml}</div>`;
+            } else if (m.type === 'mask') {
+              const targetIdxs = items.map((it, i) => (it.isPrivate ? i : -1)).filter((i) => i >= 0);
+              totalTargets = targetIdxs.length;
+              progress = targetIdxs.filter((i) => Boolean(doneMap[i])).length;
+              const solvedNow = Boolean(state.missionSolved[mKey]) || progress >= totalTargets;
+              guideText = solvedNow ? '모두 가렸어요!' : `${totalTargets - progress}개 가리기`;
+              neutralPrompt = '남에게 보이면 안 되는 개인정보 항목만 눌러 가려 보세요.';
+              const cardsHtml = items
+                .map((item, idx) => {
+                  const isDone = Boolean(doneMap[idx]);
+                  const isWrong = wrongIdx === idx;
+                  let cls = 'dibut-task-btn';
+                  if (item.fullWidth) cls += ' is-full-row';
+                  if (isDone) cls += ' is-done';
+                  else if (isWrong) cls += ' is-wrong';
+                  const shownText = isDone && item.maskedText ? item.maskedText : item.text;
+                  const shownEmoji = isDone ? '🔒' : item.emoji;
+                  return `
+                    <button type="button" class="${cls}" data-mission-action-idx="${idx}" ${isDone ? 'disabled' : ''} aria-pressed="${isDone}">
+                      <span class="dibut-task-emoji" aria-hidden="true">${escapeHtml(shownEmoji)}</span>
+                      <span class="dibut-task-label">${escapeHtml(shownText)}</span>
+                      <span class="dibut-status-pill">${isDone ? '🔒 가림' : '👁️ 공개'}</span>
+                    </button>
+                  `;
+                })
+                .join('');
+              deviceBodyHtml = `<div class="dibut-task-grid">${cardsHtml}</div>`;
+            } else if (m.type === 'sticker') {
+              const targetIdxs = items.map((it, i) => (it.needsCitation ? i : -1)).filter((i) => i >= 0);
+              totalTargets = targetIdxs.length;
+              progress = targetIdxs.filter((i) => Boolean(doneMap[i])).length;
+              const solvedNow = Boolean(state.missionSolved[mKey]) || progress >= totalTargets;
+              guideText = solvedNow ? '출처 붙이기 완료!' : `${totalTargets - progress}개 붙이기`;
+              neutralPrompt = '가져오거나 AI로 만든 자료를 눌러 출처 스티커를 붙여 보세요.';
+              const cardsHtml = items
+                .map((item, idx) => {
+                  const isDone = Boolean(doneMap[idx]);
+                  const isWrong = wrongIdx === idx;
+                  let cls = 'dibut-task-btn';
+                  if (isDone) cls += ' is-done';
+                  else if (isWrong) cls += ' is-wrong';
+                  return `
+                    <button type="button" class="${cls}" data-mission-action-idx="${idx}" ${isDone ? 'disabled' : ''} aria-pressed="${isDone}">
+                      <span class="dibut-task-emoji" aria-hidden="true">${escapeHtml(item.emoji)}</span>
+                      <span class="dibut-task-text-stack">
+                        <span class="dibut-task-label">${escapeHtml(item.text)}</span>
+                        ${isDone && item.sourceTag ? `<span class="dibut-source-sticker">${escapeHtml(item.sourceTag)}</span>` : ''}
+                      </span>
+                      <span class="dibut-status-pill">${isDone ? '🏷️ 붙음 ✓' : '🏷️ 미표시'}</span>
+                    </button>
+                  `;
+                })
+                .join('');
+              deviceBodyHtml = `<div class="dibut-task-grid">${cardsHtml}</div>`;
+            }
+
+            const solved = Boolean(state.missionSolved[mKey]) || progress >= totalTargets;
+            const stepPillsHtml = Array.from({ length: totalTargets })
+              .map((_, i) => {
+                const stepNum = i + 1;
+                let cls = 'dibut-step-pill';
+                if (stepNum <= progress) cls += ' is-done';
+                else if (m.type === 'order' && !solved && stepNum === progress + 1) cls += ' is-next';
+                return `<span class="${cls}" aria-hidden="true">${stepNum}</span>`;
+              })
+              .join('');
+
+            let resultCls = 'mission-result-box';
+            let resultBodyHtml = `
+              <div class="mission-result-text" style="color:var(--ink-secondary);">
+                <span>${escapeHtml(neutralPrompt)}</span>
+              </div>
+            `;
+            if (solved) {
+              resultCls += ' is-complete';
+              const completeActionsHtml = state.missionStandalone
+                ? `
+                  <div class="mission-result-actions">
+                    <button type="button" class="btn btn-secondary" id="btn-mission-retry" style="min-height:48px;padding:10px 18px;">다시 하기</button>
+                    <button type="button" class="btn btn-primary" id="btn-mission-gallery-back" style="min-height:48px;padding:10px 22px;">목록으로</button>
+                  </div>
+                `
+                : `<button type="button" class="btn btn-primary" id="btn-step-next">약속 보러 가기</button>`;
+              resultBodyHtml = `
+                <div class="mission-result-text">
+                  <span class="mission-complete-headline">미션 완료!</span>
+                  <span>${escapeHtml(m.takeaway)}</span>
+                </div>
+                ${completeActionsHtml}
+              `;
+            } else if (showHint) {
+              resultCls += ' is-hint';
+              resultBodyHtml = `
+                <div class="mission-result-text">
+                  <span>${escapeHtml(m.hint)}</span>
+                </div>
+              `;
+            }
+
+            bodyHtml = `
+              <div class="mission-stage">
+                <div class="mission-intro-block">
+                  <div class="mission-head-row">
+                    <span class="mission-badge-tag">미션</span>
+                    <h2 class="mission-title">${escapeHtml(m.title)}</h2>
+                  </div>
+                  <p class="mission-situation">${escapeHtml(m.situation)}</p>
+                  <p class="mission-instruction">${escapeHtml(m.instruction)}</p>
+                </div>
+
+                <div class="dibut-device-card" aria-label="${escapeHtml(m.deviceLabel || '디벗 화면')}">
+                  <div class="dibut-device-bar">
+                    <span class="dibut-device-title">${escapeHtml(m.deviceLabel || '📝 디벗 화면')}</span>
+                    <div class="dibut-step-status">
+                      <span class="dibut-step-guide">${escapeHtml(guideText)}</span>
+                      <div class="dibut-step-pills" aria-label="진행 ${progress} / ${totalTargets}">${stepPillsHtml}</div>
+                    </div>
+                  </div>
+                  ${deviceBodyHtml}
+                </div>
+
+                <div class="${resultCls}" role="status" aria-live="polite">
+                  ${resultBodyHtml}
+                </div>
+              </div>
+            `;
+            footerHtml = `
+              <button type="button" class="btn btn-secondary" id="btn-step-back">${state.missionStandalone ? '목록으로' : '이전으로'}</button>
+              <span class="promise-counter">${
+                state.missionStandalone
+                  ? '미션 모아보기 · 배지 진행에는 영향을 주지 않아요'
+                  : solved
+                    ? '배운 점을 기억하며 약속을 확인해요!'
+                    : `${totalTargets}개 중 ${progress}개 완료했어요`
+              }</span>
+            `;
+          } else {
+            const selected = state.missionSelected[mKey];
+            const solved = Boolean(state.missionSolved[mKey]);
+            const optionsHtml = (m.options || [])
+              .map((opt, idx) => {
+                let cls = 'mission-option-btn';
+                if (selected === idx) {
+                  cls += idx === m.answerIndex ? ' is-correct' : ' is-wrong';
+                }
+                return `<button type="button" class="${cls}" data-mission-opt="${idx}">${escapeHtml(opt)}</button>`;
+              })
+              .join('');
+            const missionImg = m.imageUrl
+              ? `
+                <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+                  <img src="${escapeHtml(m.imageUrl)}" alt="미션 그림" style="max-height:20vh;border-radius:14px;object-fit:contain;" />
+                  ${m.isAiGenerated ? `<div class="ai-credit-note">${escapeHtml(APP_CONTENT.aiGeneratedText)}</div>` : ''}
+                </div>
+              `
+              : '';
+            const feedbackText =
+              selected === undefined || selected === null
+                ? '알맞은 답을 골라 주세요.'
+                : solved
+                  ? m.feedback || '정답이에요! 약속 체크로 넘어가 볼까요?'
+                  : '다시 한 번 생각해 보고 골라 보세요!';
+            bodyHtml = `
+              <div class="mission-box">
+                ${missionImg}
+                <p class="mission-question">${escapeHtml(m.question)}</p>
+                <div class="mission-options">${optionsHtml}</div>
+                <div style="font-weight:800;color:${solved ? '#059669' : '#be123c'};font-size:1.05rem;">${escapeHtml(feedbackText)}</div>
+              </div>
+            `;
+            footerHtml = `
+              <button type="button" class="btn btn-secondary" id="btn-step-back">이전으로</button>
+              <button type="button" class="btn btn-primary" id="btn-step-next" ${solved ? '' : 'disabled'}>약속 체크하기</button>
+            `;
+          }
+        } else if (subStep === 'promises') {
+          const checks = getPromiseChecks(val.id);
+          const checkedCount = checks.filter(Boolean).length;
+          const allChecked = checkedCount === val.promises.length;
+
+          const itemsHtml = val.promises
+            .map((pItem, idx) => {
+              const pText = typeof pItem === 'string' ? pItem : pItem.text;
+              const pSource = typeof pItem === 'string' ? '' : pItem.source;
+              const checked = Boolean(checks[idx]);
+              return `
+                <button type="button" class="promise-item ${checked ? 'is-checked' : ''}" data-promise-idx="${idx}" aria-pressed="${checked}">
+                  <span class="promise-check-box" aria-hidden="true">
+                    ${
+                      checked
+                        ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>'
+                        : ''
+                    }
+                  </span>
+                  <span class="promise-body">
+                    <span class="promise-text">${idx + 1}. ${escapeHtml(pText)}</span>
+                    ${pSource ? `<span class="promise-source">${escapeHtml(pSource)}</span>` : ''}
+                  </span>
+                </button>
+              `;
+            })
+            .join('');
+
+          bodyHtml = `
+            <div class="promise-list">${itemsHtml}</div>
+          `;
+          footerHtml = `
+            <button type="button" class="btn btn-secondary" id="btn-step-back">이전으로</button>
+            <span class="promise-counter">${val.promises.length}개 중 ${checkedCount}개 약속했어요</span>
+            <button type="button" class="btn btn-primary" id="btn-step-next" ${allChecked ? '' : 'disabled'}>
+              약속 완료! 배지 받기
+            </button>
+          `;
+        } else if (subStep === 'badge') {
+          const badge = val.badge;
+          const hasImg = Boolean(badge.imageUrl);
+          const emblemClass = hasImg
+            ? 'earned-badge-emblem'
+            : 'earned-badge-emblem is-placeholder-gray';
+          const emblemContent = hasImg
+            ? `<img src="${escapeHtml(badge.imageUrl)}" alt="${escapeHtml(badge.name)}" />`
+            : `<span>${escapeHtml(badge.name)}</span>`;
+          const aiNote =
+            hasImg && badge.isAiGenerated
+              ? `<div class="ai-credit-note">${escapeHtml(APP_CONTENT.badgeImageCredit)}</div>`
+              : '';
+          const totalEarned = state.earnedIds.length;
+          const readyForPledge = allBadgesEarned();
+
+          bodyHtml = `
+            <div class="badge-reveal-stage">
+              <div class="oven-frame">
+                <div class="${emblemClass}">${emblemContent}</div>
+                <div class="oven-door">반짝 오븐 열림</div>
+              </div>
+              ${aiNote}
+              <h2 style="margin:0;font-family:var(--font-display);font-size:clamp(1.5rem,2.8vw,2.1rem);color:var(--ink-primary);">
+                ${escapeHtml(badge.name)} 획득!
+              </h2>
+              <p style="margin:0;font-size:clamp(1rem,1.6vw,1.25rem);font-weight:700;color:var(--ink-secondary);">
+                지금까지 5개 중 ${totalEarned}개의 약속 배지를 모았어요.
+              </p>
+            </div>
+          `;
+          footerHtml = `
+            <button type="button" class="btn btn-secondary" id="btn-back-select">가치 고르기로</button>
+            ${
+              readyForPledge
+                ? `<button type="button" class="btn btn-primary" id="btn-to-pledge">다짐서 만들러 가기</button>`
+                : `<button type="button" class="btn btn-primary" id="btn-next-value">다음 가치 이어하기</button>`
+            }
+          `;
+        }
+
+        const stepNameMap = {
+          comic: '만화',
+          description: `${val.layerName} · 설명`,
+          mission: '상황 미션',
+          promises: '약속 3가지 체크',
+          badge: '배지 획득',
+        };
+
+        const headerBackLabel =
+          state.comicStandalone || state.missionStandalone ? '목록으로' : '전체 가치 보기';
+
+        stageMain.innerHTML = `
+          <section class="step-card glass-panel" style="--value-accent: ${val.color};" aria-label="${escapeHtml(val.name)}">
+            <div class="step-header">
+              <div>
+                <div class="step-kicker">${val.order}번째 핵심 가치 · ${escapeHtml(stepNameMap[subStep])}</div>
+                <h1 class="step-title">${escapeHtml(val.name)}</h1>
+              </div>
+              <button type="button" class="btn btn-secondary" id="btn-header-select" style="padding:10px 18px;min-height:44px;font-size:0.95rem;">
+                ${headerBackLabel}
+              </button>
+            </div>
+            <div class="step-body">${bodyHtml}</div>
+            <div class="step-footer">${footerHtml}</div>
+          </section>
+        `;
+
+        if (subStep === 'comic') {
+          function fitComicStage() {
+            const area = document.querySelector('.comic-frame-area');
+            const frame = document.querySelector('.comic-stage-frame');
+            if (!area || !frame) return;
+            const aw = area.clientWidth;
+            const ah = area.clientHeight;
+            if (aw > 0 && ah > 0) {
+              const w = Math.min(aw, ah * (684 / 380));
+              const h = w * (380 / 684);
+              frame.style.width = `${Math.floor(w)}px`;
+              frame.style.height = `${Math.floor(h)}px`;
+            } else if (aw > 0) {
+              frame.style.width = `${Math.floor(aw)}px`;
+              frame.style.height = `${Math.floor(aw * (380 / 684))}px`;
+            }
+          }
+          comicResizeHandler = fitComicStage;
+          comicOrientHandler = () => {
+            fitComicStage();
+            setTimeout(fitComicStage, 140);
+          };
+          fitComicStage();
+          requestAnimationFrame(fitComicStage);
+          window.addEventListener('resize', comicResizeHandler, { passive: true });
+          window.addEventListener('orientationchange', comicOrientHandler, { passive: true });
+
+          const totalCuts = val.comic.length;
+          const cutIdx = Math.min(state.comicCutIndex, totalCuts - 1);
+          const panel = val.comic[cutIdx];
+          const fillEl = document.getElementById('comic-progress-fill');
+
+          function advanceComicCut() {
+            clearComicTimer();
+            if (state.screen !== 'value' || state.activeSubStep !== 'comic') return;
+            if (cutIdx + 1 < totalCuts) {
+              state.comicCutIndex = cutIdx + 1;
+            } else if (state.comicStandalone) {
+              state.screen = 'gallery';
+              state.comicStandalone = false;
+            } else {
+              state.activeSubStep = steps[stepIdx + 1] || 'description';
+            }
+            render();
+          }
+
+          function startSilentFallbackTimer() {
+            if (fillEl) {
+              fillEl.style.transition = 'none';
+              fillEl.style.transform = `scaleX(${cutIdx / totalCuts})`;
+              requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                  fillEl.style.transition = 'transform 6000ms linear';
+                  fillEl.style.transform = `scaleX(${(cutIdx + 1) / totalCuts})`;
+                });
+              });
+            }
+            comicTimerId = setTimeout(advanceComicCut, 6000);
+          }
+
+          const startSoundBtn = document.getElementById('btn-comic-start-sound');
+          if (startSoundBtn) {
+            if (fillEl) {
+              fillEl.style.transition = 'none';
+              fillEl.style.transform = 'scaleX(0)';
+            }
+            startSoundBtn.addEventListener('click', () => {
+              state.soundEnabled = true;
+              state.comicGatePending = false;
+              state.comicCutIndex = 0;
+              updateSoundButtonUI();
+              render();
+            });
+          } else if (state.soundEnabled && panel.audioUrl) {
+            if (fillEl) {
+              fillEl.style.transition = 'none';
+              fillEl.style.transform = `scaleX(${cutIdx / totalCuts})`;
+            }
+            let audioFinished = false;
+            const trackAudioProgress = () => {
+              if (audioFinished || state.screen !== 'value' || state.activeSubStep !== 'comic') return;
+              if (fillEl && Number.isFinite(comicAudio.duration) && comicAudio.duration > 0) {
+                const frac = Math.min(1, comicAudio.currentTime / comicAudio.duration);
+                fillEl.style.transform = `scaleX(${(cutIdx + frac) / totalCuts})`;
+              }
+              comicRafId = requestAnimationFrame(trackAudioProgress);
+            };
+
+            comicAudio.onended = () => {
+              audioFinished = true;
+              if (comicRafId !== null) {
+                cancelAnimationFrame(comicRafId);
+                comicRafId = null;
+              }
+              if (fillEl) {
+                fillEl.style.transform = `scaleX(${(cutIdx + 1) / totalCuts})`;
+              }
+              comicTimerId = setTimeout(advanceComicCut, 350);
+            };
+            const audioCandidates = getAssetCandidates(panel.audioUrl);
+            let audioCandIdx = 0;
+
+            const tryPlayNextAudio = () => {
+              if (audioCandIdx >= audioCandidates.length) {
+                audioFinished = true;
+                if (comicRafId !== null) {
+                  cancelAnimationFrame(comicRafId);
+                  comicRafId = null;
+                }
+                startSilentFallbackTimer();
+                return;
+              }
+              comicAudio.src = audioCandidates[audioCandIdx];
+              const playPromise = comicAudio.play();
+              if (comicRafId === null) {
+                comicRafId = requestAnimationFrame(trackAudioProgress);
+              }
+              if (playPromise && typeof playPromise.catch === 'function') {
+                playPromise.catch((err) => {
+                  if (err && err.name === 'NotAllowedError') {
+                    audioCandIdx = audioCandidates.length;
+                  } else {
+                    audioCandIdx += 1;
+                  }
+                  tryPlayNextAudio();
+                });
+              }
+            };
+
+            comicAudio.onerror = () => {
+              audioCandIdx += 1;
+              tryPlayNextAudio();
+            };
+
+            tryPlayNextAudio();
+          } else {
+            startSilentFallbackTimer();
+          }
+        }
+
+        document.getElementById('btn-header-select').addEventListener('click', () => {
+          if (state.comicStandalone) {
+            state.screen = 'gallery';
+            state.comicStandalone = false;
+          } else if (state.missionStandalone) {
+            state.screen = 'missionGallery';
+            state.missionStandalone = false;
+          } else {
+            state.screen = 'select';
+          }
+          render();
+        });
+
+        const backBtn = document.getElementById('btn-step-back');
+        if (backBtn) {
+          backBtn.addEventListener('click', () => {
+            if (state.missionStandalone) {
+              state.screen = 'missionGallery';
+              state.missionStandalone = false;
+            } else if (stepIdx > 0) {
+              const prevStep = steps[stepIdx - 1];
+              if (prevStep === 'comic') {
+                state.comicCutIndex = 0;
+                state.comicGatePending = state.soundEnabled;
+              }
+              state.activeSubStep = prevStep;
+            } else {
+              state.screen = 'select';
+            }
+            render();
+          });
+        }
+
+        const retryMissionBtn = document.getElementById('btn-mission-retry');
+        if (retryMissionBtn) {
+          retryMissionBtn.addEventListener('click', () => {
+            resetMissionScope(getMissionKey(val));
+            render();
+          });
+        }
+
+        const missionGalleryBackBtn = document.getElementById('btn-mission-gallery-back');
+        if (missionGalleryBackBtn) {
+          missionGalleryBackBtn.addEventListener('click', () => {
+            state.screen = 'missionGallery';
+            state.missionStandalone = false;
+            render();
+          });
+        }
+
+        const nextBtn = document.getElementById('btn-step-next');
+        if (nextBtn) {
+          nextBtn.addEventListener('click', () => {
+            const nextStep = steps[stepIdx + 1];
+            if (nextStep === 'badge' && !isBadgeEarned(val.id)) {
+              state.earnedIds.push(val.id);
+              state.activeSubStep = 'badge';
+              render();
+              launchConfetti(val.color);
+              return;
+            }
+            if (nextStep) {
+              state.activeSubStep = nextStep;
+              render();
+            }
+          });
+        }
+
+        document.querySelectorAll('[data-mission-opt]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const mKey = getMissionKey(val);
+            const idx = Number(btn.getAttribute('data-mission-opt'));
+            state.missionSelected[mKey] = idx;
+            state.missionSolved[mKey] = idx === val.mission.answerIndex;
+            render();
+          });
+        });
+
+        document.querySelectorAll('[data-mission-action-idx]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const m = val.mission;
+            if (!m || !m.type) return;
+            const mKey = getMissionKey(val);
+            const idx = Number(btn.getAttribute('data-mission-action-idx'));
+            const item = m.items && m.items[idx];
+            if (!item || state.missionSolved[mKey]) return;
+
+            if (m.type === 'order') {
+              const progress = Number(state.missionOrderProgress[mKey] || 0);
+              if (item.order <= progress) return;
+              if (item.order === progress + 1) {
+                const nextProgress = progress + 1;
+                state.missionOrderProgress[mKey] = nextProgress;
+                state.missionWrongIdx[mKey] = null;
+                state.missionShowHint[mKey] = false;
+                if (nextProgress >= m.items.length) {
+                  state.missionSolved[mKey] = true;
+                }
+                render();
+                return;
+              }
+            } else {
+              if (!state.missionDoneMap[mKey]) state.missionDoneMap[mKey] = {};
+              const doneMap = state.missionDoneMap[mKey];
+              if (doneMap[idx]) return;
+
+              const isTarget =
+                (m.type === 'close' && Boolean(item.shouldClose)) ||
+                (m.type === 'transform' && Boolean(item.needsFix)) ||
+                (m.type === 'mask' && Boolean(item.isPrivate)) ||
+                (m.type === 'sticker' && Boolean(item.needsCitation));
+
+              if (isTarget) {
+                doneMap[idx] = true;
+                state.missionWrongIdx[mKey] = null;
+                state.missionShowHint[mKey] = false;
+                const allDone = m.items.every((it, i) => {
+                  const needed =
+                    (m.type === 'close' && Boolean(it.shouldClose)) ||
+                    (m.type === 'transform' && Boolean(it.needsFix)) ||
+                    (m.type === 'mask' && Boolean(it.isPrivate)) ||
+                    (m.type === 'sticker' && Boolean(it.needsCitation));
+                  return !needed || Boolean(doneMap[i]);
+                });
+                if (allDone) {
+                  state.missionSolved[mKey] = true;
+                }
+                render();
+                return;
+              }
+            }
+
+            state.missionWrongIdx[mKey] = idx;
+            state.missionShowHint[mKey] = true;
+            render();
+            setTimeout(() => {
+              if (state.missionWrongIdx[mKey] === idx) {
+                state.missionWrongIdx[mKey] = null;
+                const wrongEl =
+                  document.querySelector(`[data-mission-row-idx="${idx}"]`) ||
+                  document.querySelector(`[data-mission-action-idx="${idx}"]`);
+                if (wrongEl) wrongEl.classList.remove('is-wrong');
+              }
+            }, 450);
+          });
+        });
+
+        document.querySelectorAll('[data-promise-idx]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const pIdx = Number(btn.getAttribute('data-promise-idx'));
+            const checks = getPromiseChecks(val.id);
+            checks[pIdx] = !checks[pIdx];
+            render();
+          });
+        });
+
+        const backSelectBtn = document.getElementById('btn-back-select');
+        if (backSelectBtn) {
+          backSelectBtn.addEventListener('click', () => {
+            state.screen = 'select';
+            render();
+          });
+        }
+
+        const nextValueBtn = document.getElementById('btn-next-value');
+        if (nextValueBtn) {
+          nextValueBtn.addEventListener('click', () => {
+            const nextIdx = APP_CONTENT.values.findIndex((v) => !isBadgeEarned(v.id));
+            if (nextIdx >= 0) {
+              startValueFlow(nextIdx);
+            } else {
+              state.screen = 'pledge';
+              render();
+            }
+          });
+        }
+
+        const toPledgeBtn = document.getElementById('btn-to-pledge');
+        if (toPledgeBtn) {
+          toPledgeBtn.addEventListener('click', () => {
+            state.screen = 'pledge';
+            render();
+          });
+        }
+      }
+
+      /* ===== 오븐 폭죽 연출 (prefers-reduced-motion 준수) ===== */
+      function launchConfetti(primaryColor) {
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          return;
+        }
+        confettiCanvas.hidden = false;
+        const dpr = window.devicePixelRatio || 1;
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        confettiCanvas.width = w * dpr;
+        confettiCanvas.height = h * dpr;
+        const ctx = confettiCanvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+
+        const colors = [primaryColor, '#f59e0b', '#10b981', '#0ea5e9', '#ec4899', '#8b5cf6'];
+        const particles = Array.from({ length: 70 }, () => ({
+          x: w * 0.5 + (Math.random() - 0.5) * 140,
+          y: h * 0.48,
+          vx: (Math.random() - 0.5) * 12,
+          vy: -Math.random() * 11 - 4,
+          size: Math.random() * 8 + 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.25,
+          life: 1,
+        }));
+
+        let frame = 0;
+        function tick() {
+          frame++;
+          ctx.clearRect(0, 0, w, h);
+          let alive = false;
+          for (const p of particles) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.28;
+            p.rot += p.vRot;
+            p.life -= 0.013;
+            if (p.life > 0) {
+              alive = true;
+              ctx.save();
+              ctx.globalAlpha = Math.max(0, p.life);
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.rot);
+              ctx.fillStyle = p.color;
+              ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+              ctx.restore();
+            }
+          }
+          if (alive && frame < 110) {
+            requestAnimationFrame(tick);
+          } else {
+            ctx.clearRect(0, 0, w, h);
+            confettiCanvas.hidden = true;
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+
+      /* ===== 다짐서 화면 + 서명 패드 + PNG 생성 ===== */
+      function renderPledgeScreen() {
+        const todayText = formatTodayKorean();
+        const schoolLine = APP_CONTENT.schoolName ? `${APP_CONTENT.schoolName} · ` : '';
+
+        const valuesGridHtml = APP_CONTENT.values
+          .map((val, idx) => {
+            const isWide = idx >= 3;
+            const listItems = val.promises
+              .map((p) => `<li>${escapeHtml(typeof p === 'string' ? p : p.text)}</li>`)
+              .join('');
+            return `
+              <div class="pledge-value-box ${isWide ? 'is-wide' : ''}">
+                <div class="pledge-value-head">
+                  <span class="pledge-value-dot" style="background:${val.color};"></span>
+                  <span>${val.order}. ${escapeHtml(val.name)}</span>
+                </div>
+                <ol class="pledge-value-items">${listItems}</ol>
+              </div>
+            `;
+          })
+          .join('');
+
+        const miniBadgesHtml = APP_CONTENT.values
+          .map((val) => {
+            const dot = val.badge.imageUrl
+              ? `<img src="${escapeHtml(val.badge.imageUrl)}" alt="${escapeHtml(val.badge.name)}" />`
+              : `<span style="width:12px;height:12px;border-radius:50%;background:${val.color};display:inline-block;"></span>`;
+            return `<span class="pledge-mini-badge">${dot}<span>${escapeHtml(val.badge.name)}</span></span>`;
+          })
+          .join('');
+
+        const pledgeEmblemHtml = APP_CONTENT.schoolEmblem
+          ? `<img class="pledge-emblem" src="${escapeHtml(APP_CONTENT.schoolEmblem)}" alt="학교 교표" />`
+          : '';
+
+        stageMain.innerHTML = `
+          <section class="pledge-shell glass-panel" aria-label="다짐서 만들기">
+            <div class="pledge-preview">
+              <div class="pledge-doc-head">
+                ${pledgeEmblemHtml}
+                <div>
+                  <h1 class="pledge-doc-title">${escapeHtml(APP_CONTENT.pledgeTitle)}</h1>
+                  <div class="pledge-doc-meta">
+                    ${escapeHtml(schoolLine)}${escapeHtml(todayText)} · 만든이: ${escapeHtml(APP_CONTENT.creatorName)}
+                  </div>
+                </div>
+              </div>
+
+              <div class="pledge-15-grid">${valuesGridHtml}</div>
+
+              <div class="pledge-badges-block">
+                <div class="pledge-badges-strip">${miniBadgesHtml}</div>
+                <div class="ai-credit-note">${escapeHtml(APP_CONTENT.badgeImageCredit)}</div>
+              </div>
+
+              <div class="pledge-doc-foot">
+                <div class="pledge-statement-text">${escapeHtml(APP_CONTENT.pledgeStatement)}</div>
+                <div class="pledge-sign-preview">
+                  <span id="preview-name" style="font-family:var(--font-display);font-size:1.05rem;color:var(--ink-primary);white-space:nowrap;">
+                    ${escapeHtml(state.studentName || '이름')}
+                  </span>
+                  <img
+                    id="preview-sign-img"
+                    class="pledge-sign-thumb"
+                    alt="서명 미리보기"
+                    style="${state.signatureDataUrl ? '' : 'opacity:0.35;'}"
+                    ${state.signatureDataUrl ? `src="${state.signatureDataUrl}"` : ''}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="pledge-controls">
+              <div class="control-group">
+                <label class="control-label" for="student-name-input">1. 내 이름 적기</label>
+                <input
+                  id="student-name-input"
+                  class="glass-input"
+                  type="text"
+                  maxlength="20"
+                  placeholder="이름을 입력하세요"
+                  value="${escapeHtml(state.studentName)}"
+                />
+              </div>
+
+              <div class="control-group" style="flex:1;min-height:0;">
+                <span class="control-label">2. 여기에 서명하기</span>
+                <div class="signature-wrap">
+                  <canvas id="signature-pad"></canvas>
+                  <div class="signature-placeholder" id="signature-placeholder" ${state.signatureDataUrl ? 'hidden' : ''}>
+                    손가락이나 펜으로 서명을 그려 주세요
+                  </div>
+                </div>
+              </div>
+
+              <div class="status-hint" id="pledge-status-hint">${escapeHtml(state.pledgeMessage)}</div>
+
+              <div class="pledge-actions">
+                <button type="button" class="btn btn-primary" id="btn-download-png">
+                  다짐서 PNG로 내려받기
+                </button>
+                <div class="pledge-row-btns">
+                  <button type="button" class="btn btn-secondary" id="btn-clear-sign">서명 지우기</button>
+                  <button type="button" class="btn btn-secondary" id="btn-pledge-select">가치 화면으로</button>
+                  <button type="button" class="btn btn-secondary" id="btn-reset-all">처음으로</button>
+                </div>
+              </div>
+            </div>
+          </section>
+        `;
+
+        const nameInput = document.getElementById('student-name-input');
+        const previewName = document.getElementById('preview-name');
+        const statusHint = document.getElementById('pledge-status-hint');
+
+        nameInput.addEventListener('input', (e) => {
+          state.studentName = e.target.value;
+          previewName.textContent = state.studentName.trim() || '이름';
+          statusHint.textContent = '';
+        });
+
+        /* 서명 패드 초기화 */
+        const sigCanvas = document.getElementById('signature-pad');
+        const sigPlaceholder = document.getElementById('signature-placeholder');
+        const previewSignImg = document.getElementById('preview-sign-img');
+        const sigCtx = sigCanvas.getContext('2d');
+
+        let lastSigW = 0;
+        let lastSigH = 0;
+        function resizeSigCanvas() {
+          const rect = sigCanvas.getBoundingClientRect();
+          if (rect.width < 10 || rect.height < 10) return;
+          const targetW = Math.floor(rect.width);
+          const targetH = Math.floor(rect.height);
+          if (targetW === lastSigW && targetH === lastSigH) return;
+          lastSigW = targetW;
+          lastSigH = targetH;
+          const dpr = window.devicePixelRatio || 1;
+          sigCtx.setTransform(1, 0, 0, 1, 0, 0);
+          sigCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+          sigCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+          sigCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          sigCtx.lineCap = 'round';
+          sigCtx.lineJoin = 'round';
+          sigCtx.lineWidth = 3.5;
+          sigCtx.strokeStyle = '#1e1b4b';
+          if (state.signatureDataUrl) {
+            const img = new Image();
+            img.onload = () => sigCtx.drawImage(img, 0, 0, rect.width, rect.height);
+            img.src = state.signatureDataUrl;
+          }
+        }
+        sigResizeHandler = resizeSigCanvas;
+        sigOrientHandler = () => {
+          resizeSigCanvas();
+          setTimeout(resizeSigCanvas, 150);
+        };
+        requestAnimationFrame(resizeSigCanvas);
+        window.addEventListener('resize', sigResizeHandler, { passive: true });
+        window.addEventListener('orientationchange', sigOrientHandler, { passive: true });
+
+        let drawing = false;
+        let lastPoint = null;
+
+        function getLocalPoint(e) {
+          const rect = sigCanvas.getBoundingClientRect();
+          return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+        }
+
+        sigCanvas.addEventListener('pointerdown', (e) => {
+          drawing = true;
+          sigCanvas.setPointerCapture(e.pointerId);
+          lastPoint = getLocalPoint(e);
+          sigPlaceholder.hidden = true;
+          statusHint.textContent = '';
+          sigCtx.beginPath();
+          sigCtx.arc(lastPoint.x, lastPoint.y, 1.6, 0, Math.PI * 2);
+          sigCtx.fillStyle = '#1e1b4b';
+          sigCtx.fill();
+        });
+
+        sigCanvas.addEventListener('pointermove', (e) => {
+          if (!drawing) return;
+          const pt = getLocalPoint(e);
+          sigCtx.beginPath();
+          sigCtx.moveTo(lastPoint.x, lastPoint.y);
+          sigCtx.lineTo(pt.x, pt.y);
+          sigCtx.stroke();
+          lastPoint = pt;
+        });
+
+        function finishStroke() {
+          if (!drawing) return;
+          drawing = false;
+          state.signatureDataUrl = sigCanvas.toDataURL('image/png');
+          previewSignImg.src = state.signatureDataUrl;
+          previewSignImg.style.opacity = '1';
+        }
+
+        sigCanvas.addEventListener('pointerup', finishStroke);
+        sigCanvas.addEventListener('pointercancel', finishStroke);
+
+        document.getElementById('btn-clear-sign').addEventListener('click', () => {
+          const rect = sigCanvas.getBoundingClientRect();
+          sigCtx.clearRect(0, 0, rect.width, rect.height);
+          state.signatureDataUrl = '';
+          sigPlaceholder.hidden = false;
+          previewSignImg.removeAttribute('src');
+          previewSignImg.style.opacity = '0.35';
+        });
+
+        document.getElementById('btn-pledge-select').addEventListener('click', () => {
+          state.screen = 'select';
+          render();
+        });
+
+        document.getElementById('btn-reset-all').addEventListener('click', () => {
+          state = createInitialState();
+          render();
+        });
+
+        document.getElementById('btn-download-png').addEventListener('click', async () => {
+          const cleanName = state.studentName.trim();
+          if (!cleanName) {
+            statusHint.textContent = '먼저 이름을 입력해 주세요.';
+            nameInput.focus();
+            return;
+          }
+          if (!state.signatureDataUrl) {
+            statusHint.textContent = '서명 칸에 손글씨 서명을 해 주세요.';
+            return;
+          }
+          await exportCertificatePng(cleanName, state.signatureDataUrl);
+        });
+      }
+
+      /* ===== 15개 약속 + 모은 배지 5개 + 다짐 문구 + 날짜 + 이름·서명 PNG 렌더링 ===== */
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+        const chars = Array.from(text);
+        let line = '';
+        let currentY = y;
+        for (let i = 0; i < chars.length; i++) {
+          const testLine = line + chars[i];
+          if (ctx.measureText(testLine).width > maxWidth && line.length > 0) {
+            ctx.fillText(line, x, currentY);
+            line = chars[i];
+            currentY += lineHeight;
+          } else {
+            line = testLine;
+          }
+        }
+        if (line) {
+          ctx.fillText(line, x, currentY);
+          currentY += lineHeight;
+        }
+        return currentY;
+      }
+
+      function loadImageSafe(src) {
+        const candidates = getAssetCandidates(src);
+        return new Promise((resolve) => {
+          if (candidates.length === 0) {
+            resolve(null);
+            return;
+          }
+          let idx = 0;
+          const attempt = () => {
+            if (idx >= candidates.length) {
+              resolve(null);
+              return;
+            }
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = () => {
+              idx += 1;
+              attempt();
+            };
+            img.src = candidates[idx];
+          };
+          attempt();
+        });
+      }
+
+      async function exportCertificatePng(studentName, signatureDataUrl) {
+        const W = 1600;
+        const H = 1120;
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        /* 외곽 화려한 글래스모피즘 그라데이션 배경 */
+        const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+        bgGrad.addColorStop(0, '#fbcfe8');
+        bgGrad.addColorStop(0.35, '#bae6fd');
+        bgGrad.addColorStop(0.7, '#fde68a');
+        bgGrad.addColorStop(1, '#ddd6fe');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        /* 반투명 상장 본판 */
+        drawRoundedRect(ctx, 48, 44, W - 96, H - 88, 36);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 1)';
+        ctx.stroke();
+
+        /* 안쪽 금빛/라벤더 장식선 */
+        drawRoundedRect(ctx, 68, 64, W - 136, H - 128, 26);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.stroke();
+
+        /* 상단 제목 영역 (교표가 있으면 좌측에 배치) */
+        if (APP_CONTENT.schoolEmblem) {
+          const emblemImg = await loadImageSafe(APP_CONTENT.schoolEmblem);
+          if (emblemImg) {
+            try {
+              ctx.drawImage(emblemImg, 110, 88, 96, 96);
+            } catch (_) {}
+          }
+        }
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#475569';
+        ctx.font = '700 22px "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+        const topSub = APP_CONTENT.schoolName
+          ? `${APP_CONTENT.schoolName} · ${APP_CONTENT.topGuidelineLine}`
+          : APP_CONTENT.topGuidelineLine;
+        ctx.fillText(topSub, W / 2, 108);
+
+        ctx.fillStyle = '#1e1b4b';
+        ctx.font = '800 48px "Jua", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+        ctx.fillText(APP_CONTENT.pledgeTitle, W / 2, 166);
+
+        ctx.fillStyle = '#be185d';
+        ctx.font = '700 22px "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+        ctx.fillText(`${APP_CONTENT.conceptSubtitle} · 만든이: ${APP_CONTENT.creatorName}`, W / 2, 204);
+
+        /* 5대 핵심 가치 × 3개 = 15개 약속 박스 (출처 없이 약속 문장만 표시) */
+        const boxTop = 226;
+        const boxGap = 18;
+        const colW3 = (W - 200 - boxGap * 2) / 3;
+        const colW2 = (W - 200 - boxGap) / 2;
+        const rowH = 242;
+
+        for (let i = 0; i < APP_CONTENT.values.length; i++) {
+          const val = APP_CONTENT.values[i];
+          const isTopRow = i < 3;
+          const x = isTopRow ? 100 + i * (colW3 + boxGap) : 100 + (i - 3) * (colW2 + boxGap);
+          const y = isTopRow ? boxTop : boxTop + rowH + 16;
+          const bw = isTopRow ? colW3 : colW2;
+
+          drawRoundedRect(ctx, x, y, bw, rowH, 20);
+          ctx.fillStyle = '#f8fafc';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.stroke();
+
+          /* 가치 이름 */
+          ctx.beginPath();
+          ctx.arc(x + 28, y + 32, 10, 0, Math.PI * 2);
+          ctx.fillStyle = val.color;
+          ctx.fill();
+
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#1e1b4b';
+          ctx.font = '800 25px "Jua", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+          ctx.fillText(`${val.order}. ${val.name}`, x + 48, y + 40);
+
+          /* 약속 3개 (출처 없이) */
+          ctx.fillStyle = '#334155';
+          ctx.font = '600 17px "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+          let py = y + 74;
+          for (let p = 0; p < val.promises.length; p++) {
+            const pObj = val.promises[p];
+            const pText = typeof pObj === 'string' ? pObj : pObj.text;
+            py = wrapCanvasText(ctx, `${p + 1}) ${pText}`, x + 20, py, bw - 40, 22);
+            py += 6;
+          }
+        }
+
+        /* 모은 배지 5개 영역 (육각형 배지 PNG 그대로 그리기) */
+        const badgeY = 742;
+        const badgeStep = (W - 240) / 5;
+        for (let i = 0; i < APP_CONTENT.values.length; i++) {
+          const val = APP_CONTENT.values[i];
+          const cx = 120 + badgeStep * i + badgeStep / 2;
+          const cy = badgeY + 46;
+
+          if (val.badge.imageUrl) {
+            const bImg = await loadImageSafe(val.badge.imageUrl);
+            if (bImg) {
+              try {
+                const bh = 84;
+                const bwImg = (bImg.width / bImg.height) * bh;
+                ctx.drawImage(bImg, cx - bwImg / 2, cy - bh / 2, bwImg, bh);
+              } catch (_) {}
+            }
+          } else {
+            ctx.beginPath();
+            ctx.arc(cx, cy, 38, 0, Math.PI * 2);
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = val.color;
+            ctx.stroke();
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#1e293b';
+            ctx.font = '800 17px "Jua", "Noto Sans KR", sans-serif';
+            ctx.fillText(val.name, cx, cy + 6);
+          }
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#334155';
+          ctx.font = '700 18px "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+          ctx.fillText(val.badge.name, cx, cy + 60);
+        }
+
+        /* 배지 줄 아래 작은 회색 글씨 */
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#64748b';
+        ctx.font = '600 15px "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+        ctx.fillText(APP_CONTENT.badgeImageCredit, W / 2, 874);
+
+        /* 다짐 문구 + 날짜 + 이름 + 서명 */
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#1e1b4b';
+        ctx.font = '700 23px "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+        ctx.fillText(APP_CONTENT.pledgeStatement, W / 2, 916);
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#475569';
+        ctx.font = '700 23px "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+        ctx.fillText(`날짜: ${formatTodayKorean()}`, 120, 992);
+
+        ctx.fillStyle = '#1e1b4b';
+        ctx.font = '800 32px "Jua", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+        ctx.fillText(`약속한 사람: ${studentName}`, 520, 994);
+
+        ctx.fillStyle = '#475569';
+        ctx.font = '700 23px "Noto Sans KR", sans-serif';
+        ctx.fillText('서명:', 1060, 992);
+
+        drawRoundedRect(ctx, 1135, 938, 330, 96, 16);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.stroke();
+
+        const sigImg = await loadImageSafe(signatureDataUrl);
+        if (sigImg) {
+          ctx.drawImage(sigImg, 1145, 944, 310, 84);
+        }
+
+        try {
+          const dataUrl = canvas.toDataURL('image/png');
+          const link = document.createElement('a');
+          link.download = `AI_에듀테크_활용_약속_다짐서_${studentName}.png`;
+          link.href = dataUrl;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        } catch (err) {
+          const hint = document.getElementById('pledge-status-hint');
+          if (hint) {
+            hint.textContent = '그림 내려받기에 문제가 생겼습니다. 다시 시도해 주세요.';
+          }
+        }
+      }
+
+      /* ===== 예시 둘러보기 & 스티커 인쇄 미리 보기 모달 ===== */
+      const previewModalBackdrop = document.getElementById('preview-modal-backdrop');
+      let cachedExampleSigUrl = '';
+
+      function getExampleSignatureDataUrl() {
+        if (cachedExampleSigUrl) return cachedExampleSigUrl;
+        const c = document.createElement('canvas');
+        c.width = 240;
+        c.height = 88;
+        const cx = c.getContext('2d');
+        cx.strokeStyle = '#1e1b4b';
+        cx.lineWidth = 4.2;
+        cx.lineCap = 'round';
+        cx.lineJoin = 'round';
+        /* '김하늘' 느낌의 손글씨 서명 곡선 */
+        cx.beginPath();
+        cx.moveTo(26, 36);
+        cx.quadraticCurveTo(44, 24, 58, 30);
+        cx.quadraticCurveTo(54, 46, 32, 54);
+        cx.moveTo(68, 22);
+        cx.lineTo(68, 52);
+        cx.moveTo(38, 58);
+        cx.lineTo(68, 58);
+        cx.lineTo(68, 72);
+        cx.lineTo(38, 72);
+        cx.closePath();
+
+        cx.moveTo(96, 22);
+        cx.lineTo(114, 26);
+        cx.moveTo(86, 34);
+        cx.lineTo(122, 34);
+        cx.moveTo(104, 38);
+        cx.quadraticCurveTo(92, 46, 98, 56);
+        cx.quadraticCurveTo(108, 62, 114, 50);
+        cx.quadraticCurveTo(114, 38, 104, 38);
+        cx.moveTo(128, 20);
+        cx.lineTo(128, 68);
+        cx.moveTo(128, 44);
+        cx.lineTo(142, 44);
+
+        cx.moveTo(156, 24);
+        cx.lineTo(156, 40);
+        cx.lineTo(186, 38);
+        cx.moveTo(148, 49);
+        cx.lineTo(196, 47);
+        cx.moveTo(158, 56);
+        cx.lineTo(186, 56);
+        cx.lineTo(186, 63);
+        cx.lineTo(158, 63);
+        cx.lineTo(158, 72);
+        cx.quadraticCurveTo(186, 74, 214, 68);
+        cx.stroke();
+        cachedExampleSigUrl = c.toDataURL('image/png');
+        return cachedExampleSigUrl;
+      }
+
+      function closePreviewModal() {
+        if (!previewModalBackdrop) return;
+        previewModalBackdrop.hidden = true;
+        previewModalBackdrop.innerHTML = '';
+      }
+
+      function openExamplePledgeModal() {
+        if (!previewModalBackdrop) return;
+        const todayText = formatTodayKorean();
+        const schoolLine = APP_CONTENT.schoolName ? `${APP_CONTENT.schoolName} · ` : '';
+        const exampleName = '김하늘';
+        const exampleSig = getExampleSignatureDataUrl();
+
+        const valuesGridHtml = APP_CONTENT.values
+          .map((val, idx) => {
+            const isWide = idx >= 3;
+            const listItems = val.promises
+              .map((p) => `<li>${escapeHtml(typeof p === 'string' ? p : p.text)}</li>`)
+              .join('');
+            return `
+              <div class="pledge-value-box ${isWide ? 'is-wide' : ''}">
+                <div class="pledge-value-head">
+                  <span class="pledge-value-dot" style="background:${val.color};"></span>
+                  <span>${val.order}. ${escapeHtml(val.name)}</span>
+                </div>
+                <ol class="pledge-value-items">${listItems}</ol>
+              </div>
+            `;
+          })
+          .join('');
+
+        const miniBadgesHtml = APP_CONTENT.values
+          .map((val) => {
+            const dot = val.badge.imageUrl
+              ? `<img src="${escapeHtml(val.badge.imageUrl)}" alt="${escapeHtml(val.badge.name)}" />`
+              : `<span style="width:12px;height:12px;border-radius:50%;background:${val.color};display:inline-block;"></span>`;
+            return `<span class="pledge-mini-badge">${dot}<span>${escapeHtml(val.badge.name)}</span></span>`;
+          })
+          .join('');
+
+        const pledgeEmblemHtml = APP_CONTENT.schoolEmblem
+          ? `<img class="pledge-emblem" src="${escapeHtml(APP_CONTENT.schoolEmblem)}" alt="학교 교표" />`
+          : '';
+
+        previewModalBackdrop.innerHTML = `
+          <div class="preview-modal-card glass-panel" role="document" aria-label="완성된 다짐서 예시">
+            <div class="preview-modal-head">
+              <div>
+                <h2 class="preview-modal-title">완성된 다짐서 예시</h2>
+                <p class="preview-modal-sub">5가지 배지를 모두 모으면 이런 다짐서를 완성해요. (예시 이름: ${exampleName})</p>
+              </div>
+              <div class="preview-modal-actions">
+                <button type="button" class="btn btn-primary" id="btn-close-preview-modal">닫기</button>
+              </div>
+            </div>
+            <div class="preview-modal-body">
+              <div class="pledge-preview">
+                <div class="pledge-doc-head">
+                  ${pledgeEmblemHtml}
+                  <div>
+                    <h3 class="pledge-doc-title">${escapeHtml(APP_CONTENT.pledgeTitle)}</h3>
+                    <div class="pledge-doc-meta">
+                      ${escapeHtml(schoolLine)}${escapeHtml(todayText)} · 만든이: ${escapeHtml(APP_CONTENT.creatorName)}
+                    </div>
+                  </div>
+                </div>
+                <div class="pledge-15-grid">${valuesGridHtml}</div>
+                <div class="pledge-badges-block">
+                  <div class="pledge-badges-strip">${miniBadgesHtml}</div>
+                  <div class="ai-credit-note">${escapeHtml(APP_CONTENT.badgeImageCredit)}</div>
+                </div>
+                <div class="pledge-doc-foot">
+                  <div class="pledge-statement-text">${escapeHtml(APP_CONTENT.pledgeStatement)}</div>
+                  <div class="pledge-sign-preview">
+                    <span style="font-family:var(--font-display);font-size:1.05rem;color:var(--ink-primary);white-space:nowrap;">${exampleName}</span>
+                    <img class="pledge-sign-thumb" src="${exampleSig}" alt="${exampleName} 예시 서명" />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="preview-modal-foot">
+              <span class="ai-credit-note">둘러보기 화면이며, 학생 진행 상태에는 영향을 주지 않아요.</span>
+            </div>
+          </div>
+        `;
+        previewModalBackdrop.hidden = false;
+        document.getElementById('btn-close-preview-modal').addEventListener('click', closePreviewModal);
+      }
+
+      async function exportStickerSheetPng() {
+        const W = 1240;
+        const H = 1754;
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.fillStyle = '#1e1b4b';
+        ctx.textAlign = 'center';
+        ctx.font = '800 42px "Jua", "Noto Sans KR", sans-serif';
+        ctx.fillText(`${APP_CONTENT.appTitle} — 약속 배지 스티커`, W / 2, 92);
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '700 22px "Noto Sans KR", sans-serif';
+        ctx.fillText('점선을 따라 오려 붙일 수 있어요 (5대 핵심 가치 3세트)', W / 2, 134);
+
+        const badgeImgs = await Promise.all(APP_CONTENT.values.map((v) => loadImageSafe(v.badge.imageUrl)));
+        const cols = 5;
+        const rows = 3;
+        const marginX = 64;
+        const startY = 186;
+        const gap = 22;
+        const cellW = (W - marginX * 2 - gap * (cols - 1)) / cols;
+        const cellH = 440;
+
+        for (let r = 0; r < rows; r++) {
+          for (let cIdx = 0; cIdx < cols; cIdx++) {
+            const val = APP_CONTENT.values[cIdx];
+            const img = badgeImgs[cIdx];
+            const x = marginX + cIdx * (cellW + gap);
+            const y = startY + r * (cellH + gap);
+
+            drawRoundedRect(ctx, x, y, cellW, cellH, 24);
+            ctx.fillStyle = '#f8fafc';
+            ctx.fill();
+            ctx.save();
+            ctx.setLineDash([10, 8]);
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.stroke();
+            ctx.restore();
+
+            if (img) {
+              ctx.drawImage(img, x + (cellW - 154) / 2, y + 66, 154, 174);
+            } else {
+              ctx.beginPath();
+              ctx.arc(x + cellW / 2, y + 150, 68, 0, Math.PI * 2);
+              ctx.fillStyle = val.color;
+              ctx.fill();
+            }
+
+            ctx.fillStyle = '#1e1b4b';
+            ctx.textAlign = 'center';
+            ctx.font = '800 24px "Jua", "Noto Sans KR", sans-serif';
+            ctx.fillText(val.badge.name, x + cellW / 2, y + 312);
+
+            ctx.fillStyle = val.color;
+            ctx.font = '700 18px "Noto Sans KR", sans-serif';
+            ctx.fillText(`${val.order}. ${val.name}`, x + cellW / 2, y + 350);
+          }
+        }
+
+        ctx.fillStyle = '#64748b';
+        ctx.textAlign = 'center';
+        ctx.font = '600 20px "Noto Sans KR", sans-serif';
+        ctx.fillText(APP_CONTENT.badgeImageCredit, W / 2, H - 56);
+
+        try {
+          const link = document.createElement('a');
+          link.download = 'AI_에듀테크_약속_배지_스티커.png';
+          link.href = canvas.toDataURL('image/png');
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        } catch (err) {
+          /* ignore */
+        }
+      }
+
+      function openStickerPrintModal() {
+        if (!previewModalBackdrop) return;
+        const rows = 3;
+        let cellsHtml = '';
+        for (let r = 0; r < rows; r++) {
+          cellsHtml += APP_CONTENT.values
+            .map((val) => {
+              const badgeVisual = val.badge.imageUrl
+                ? `<img src="${escapeHtml(val.badge.imageUrl)}" alt="${escapeHtml(val.badge.name)}" />`
+                : `<span style="width:54px;height:54px;border-radius:50%;background:${val.color};display:grid;place-items:center;color:#fff;font-weight:800;">${val.order}</span>`;
+              return `
+                <div class="sticker-cut-cell" style="border-color: color-mix(in srgb, ${val.color} 45%, #cbd5e1);">
+                  ${badgeVisual}
+                  <span class="sticker-cut-label">${escapeHtml(val.badge.name)}</span>
+                </div>
+              `;
+            })
+            .join('');
+        }
+
+        previewModalBackdrop.innerHTML = `
+          <div class="preview-modal-card glass-panel" role="document" aria-label="약속 배지 스티커 인쇄">
+            <div class="preview-modal-head">
+              <div>
+                <h2 class="preview-modal-title">약속 배지 스티커 인쇄</h2>
+                <p class="preview-modal-sub">인쇄하거나 그림으로 저장해 오려 쓸 수 있어요.</p>
+              </div>
+              <div class="preview-modal-actions">
+                <button type="button" class="btn btn-secondary" id="btn-save-sticker-png">PNG로 저장</button>
+                <button type="button" class="btn btn-primary" id="btn-print-stickers">인쇄하기</button>
+                <button type="button" class="btn btn-secondary" id="btn-close-preview-modal">닫기</button>
+              </div>
+            </div>
+            <div class="preview-modal-body">
+              <div class="sticker-print-sheet">
+                <div class="sticker-sheet-head">
+                  <h3 class="sticker-sheet-title">${escapeHtml(APP_CONTENT.appTitle)} · 약속 배지 스티커</h3>
+                  <p class="sticker-sheet-desc">점선을 따라 오려 붙일 수 있어요 (5대 핵심 가치 3세트)</p>
+                </div>
+                <div class="sticker-sheet-grid">${cellsHtml}</div>
+                <div class="ai-credit-note">${escapeHtml(APP_CONTENT.badgeImageCredit)}</div>
+              </div>
+            </div>
+            <div class="preview-modal-foot">
+              <span class="ai-credit-note">${escapeHtml(APP_CONTENT.badgeImageCredit)}</span>
+            </div>
+          </div>
+        `;
+        previewModalBackdrop.hidden = false;
+        document.getElementById('btn-close-preview-modal').addEventListener('click', closePreviewModal);
+        document.getElementById('btn-print-stickers').addEventListener('click', () => {
+          window.print();
+        });
+        document.getElementById('btn-save-sticker-png').addEventListener('click', exportStickerSheetPng);
+      }
+
+      if (previewModalBackdrop) {
+        previewModalBackdrop.addEventListener('click', (e) => {
+          if (e.target === previewModalBackdrop) {
+            closePreviewModal();
+          }
+        });
+      }
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && previewModalBackdrop && !previewModalBackdrop.hidden) {
+          closePreviewModal();
+        }
+      });
+
+      /* ===== 모든 단추 Squash(말랑하게 눌렸다 튀기) 반응 ===== */
+      let pendingSquashMatch = null;
+
+      function triggerSquashAnim(el) {
+        if (!el) return;
+        el.classList.remove('is-squashing');
+        void el.offsetWidth;
+        el.classList.add('is-squashing');
+        setTimeout(() => {
+          el.classList.remove('is-squashing');
+        }, 440);
+      }
+
+      document.addEventListener(
+        'click',
+        (e) => {
+          const btn = e.target.closest(
+            '.btn, .sound-toggle-btn, .dibut-task-btn, .dibut-close-btn, .promise-item, .gallery-card, .select-stamp-slot, .select-mobile-card',
+          );
+          if (!btn || btn.disabled) return;
+          if (btn.id) {
+            pendingSquashMatch = `[id="${btn.id}"]`;
+          } else if (btn.hasAttribute('data-promise-idx')) {
+            pendingSquashMatch = `[data-promise-idx="${btn.getAttribute('data-promise-idx')}"]`;
+          } else if (btn.hasAttribute('data-mission-action-idx')) {
+            pendingSquashMatch = `[data-mission-action-idx="${btn.getAttribute('data-mission-action-idx')}"]`;
+          } else {
+            pendingSquashMatch = null;
+          }
+          triggerSquashAnim(btn);
+          requestAnimationFrame(() => {
+            pendingSquashMatch = null;
+          });
+        },
+        true,
+      );
+
+      /* ===== 전체 렌더링 루프 ===== */
+      function render() {
+        clearComicTimer();
+
+        const isFullArtScreen = state.screen === 'start' || state.screen === 'select';
+        bgCoverStage.classList.toggle('is-soft', !isFullArtScreen);
+        bgSoftVeil.classList.toggle('is-active', !isFullArtScreen);
+
+        selectOverlayLayer.hidden = true;
+        selectOverlayLayer.innerHTML = '';
+
+        renderTopBar();
+
+        if (state.screen === 'start') {
+          renderStartScreen();
+        } else if (state.screen === 'select') {
+          renderSelectScreen();
+        } else if (state.screen === 'gallery') {
+          renderGalleryScreen();
+        } else if (state.screen === 'missionGallery') {
+          renderMissionGalleryScreen();
+        } else if (state.screen === 'value') {
+          renderValueScreen();
+        } else if (state.screen === 'pledge') {
+          renderPledgeScreen();
+        }
+
+        if (pendingSquashMatch) {
+          const reRenderedBtn = document.querySelector(pendingSquashMatch);
+          if (
+            reRenderedBtn &&
+            !reRenderedBtn.classList.contains('is-wrong') &&
+            !reRenderedBtn.closest('.is-wrong')
+          ) {
+            triggerSquashAnim(reRenderedBtn);
+          }
+        }
+      }
+
+      render();
+    </script>
+  </body>
+</html>
